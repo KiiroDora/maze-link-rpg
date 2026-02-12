@@ -17,14 +17,14 @@ public class HUD_Manager : MonoBehaviour
         }
     }
 
-    void InitializePlayerHUD()
+    void InitializePlayerHUD()  // setup player HP/SP displays
     {
-        // setup player HP/SP displays
+        // TODO: Fill out all HUD methods
     }
 
-    void InitializeEnemyHUD()
+    void InitializeEnemyHUD()  // setup enemy HP displays
     {
-        // setup enemy HP displays
+        
     }
 
     void UpdatePlayerHP_Display()
@@ -42,9 +42,9 @@ public class HUD_Manager : MonoBehaviour
         
     }
 
-    void ChangeBattleText()
+    void ChangeBattleText()  // change the battle text to the string given
     {
-        // change the battle text to the string given
+       
     }
 
 }
