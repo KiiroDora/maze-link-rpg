@@ -33,7 +33,9 @@ public class BaseBattleUnit
         float randomVariation = Random.Range(0.8f, 1.2f);  // random scale for damage variation
 
         // scale the damage according to level difference and variation and turn it to an integer
-        damage = Mathf.CeilToInt(damage * ((1 + (level - 1) * 0.1f) * randomVariation));  
+        damage = Mathf.CeilToInt(damage * ((1 + (level - 1) * 0.1f) * randomVariation)); 
+
+        Debug.Log(unitName + " dealt " + damage + " damage to " + target.baseData.unitName + "!"); 
 
         return damage;
     }
@@ -47,13 +49,14 @@ public class BaseBattleUnit
         }
         else  // if enemy
         {
-            BattleManager.instance.enemyUnits.Remove(this);  // Remove enemy from roster
             gameObjectInstance.SetActive(false);  // TODO: replace this with animation later (probably)
-            if (BattleManager.instance.enemyUnits.Count <= 0)
-            {
-                BattleManager.instance.ChangeState(BattleState.WIN);  // if roster is empty trigger WinBattle via ChangeState
-            }
+            BattleManager.instance.NotifyEnemyDefeated(this);  // Remove enemy from roster in BattleManager
         }
+    }
+
+    public EnemyTurnLogic DecideEnemyAction(BaseBattleUnit player)
+    {
+        return new EnemyTurnLogic(EnemyActionType.BASIC_ATTACK, player);  // all enemies do basic attack on player for now
     }
 
     public BaseBattleUnit(BaseUnit data)  // for creating a BaseBattleUnit out of the BaseUnit data
@@ -75,7 +78,7 @@ public class BaseBattleUnit
             maxsp = player.maxsp;
             sp = player.maxsp;
         }
-        else if (data is EnemyUnit)  // if the BaseUnit is EnemyUnit
+        else if (data is BaseEnemyUnit)  // if the BaseUnit is EnemyUnit
         {
             isPlayer = false;
         }

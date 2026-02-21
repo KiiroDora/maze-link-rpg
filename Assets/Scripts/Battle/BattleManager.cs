@@ -27,12 +27,12 @@ public class BattleManager : MonoBehaviour
     // singleton instance
     public static BattleManager instance;
 
-    // TODO: #1 -> Enemy turn, HUD text updates, HUD HP/SP displays for player and HP display for enemy, Game Over and Win Battle
-    // TODO: #2 -> Action Commands
-    // TODO: #3 -> Skills menu and implementation
-    // TODO: #4 -> Items menu and implementation + Inventory (must be functional BOTH for overworld and battle)
-    // TODO: #5 -> Run and battle/overworld transition
-    // TODO: #6 -> Set Overworld
+    // #1 -> HUD system
+    // #2 -> Action Commands
+    // #3 -> Skills 
+    // #4 -> Items 
+    // #6 -> Make Test Dungeon
+    // #5 -> Run and battle/overworld transition
 
     void Awake()
     {
@@ -114,18 +114,59 @@ public class BattleManager : MonoBehaviour
     public IEnumerator StartPlayerTurn()
     {
         playerPhaseState = PlayerPhaseState.COMMAND;
-        //TODO: HUD_Manager -> Show player command menu
+        // TODO: HUD_Manager -> Show player command menu
         yield return null;
     }
 
-    public IEnumerator StartEnemyTurn() 
+    public IEnumerator StartEnemyTurn()
     {
-        yield return null;
+        // create a copy of the list to prevent collection issues as enemies are removed off the list while iterating in the for loop
+        List<BaseBattleUnit> enemyUnitsSnapshot = new List<BaseBattleUnit>(enemyUnits);  
+
+        for (int i = 0; i < enemyUnitsSnapshot.Count; i++)  // avoiding foreach here to prevent collection modification
+        {
+            BaseBattleUnit enemy = enemyUnitsSnapshot[i];
+
+            if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
+            {
+                yield break;
+            }
+
+            if (enemy == null || !enemyUnits.Contains(enemy))  // skip if enemy is null or list is empty
+            {
+                continue;
+            }
+
+            EnemyTurnLogic turnLogic = enemy.DecideEnemyAction(playerUnit);  // get turn logic from enemy battleunit
+
+            yield return new WaitForSeconds(0.5f);  // filler, animations will go here
+            
+            if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
+            {
+                yield break;
+            }
+
+            yield return ExecuteEnemyTurn(enemy, turnLogic);  // execute the action in modular fashion!
+
+            if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
+            {
+                yield break;
+            }
+
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn
+        {
+            yield break;
+        }
+
+        ChangeState(BattleState.PLAYER);  // change to player turn
     }
 
     public IEnumerator WinBattle()
     {
-        Debug.Log("YOU WIN");
+        Debug.Log("YOU WON!");
         yield return null;
     }
 
@@ -179,15 +220,30 @@ public class BattleManager : MonoBehaviour
     {
         // TODO: make this modular for Skill and Item usage
 
+        yield return new WaitForSeconds(0.5f);
+
+        if (battleState != BattleState.PLAYER)  // failsafe to prevent state confusion
+        {
+            yield break; 
+        }
+
         int damage = playerUnit.CalculateDamage(target);
-        Debug.Log(playerUnit.baseData.unitName + " dealt " + damage + " damage to " + target.baseData.unitName + "!");
         target.TakeDamage(damage);
 
-        // TODO: HUD_Manager -> enemy hp update
-        // animations and shit
-        yield return null;
+        if (battleState != BattleState.PLAYER)  // failsafe to prevent state confusion
+        {
+            yield break; 
+        }
 
-        ChangeState(BattleState.ENEMY);
+        // TODO: HUD_Manager -> enemy hp update
+        yield return new WaitForSeconds(0.5f); // animations and shit go here
+
+        if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)
+        {
+            yield break;
+        }
+
+        ChangeState(BattleState.ENEMY);  // otherwise change to enemy turn
     }
 
     public IEnumerator PlayerAttack()
@@ -218,6 +274,35 @@ public class BattleManager : MonoBehaviour
     {
         Debug.Log("RUN");
         playerActionType = PlayerActionType.RUN;
+        yield return null;
+    }
+    #endregion
+
+
+    #region ENEMY ACTIONS
+    public void NotifyEnemyDefeated(BaseBattleUnit enemy)
+    {
+        enemyUnits.Remove(enemy);  // remove enemy from list
+
+        if (enemyUnits.Count == 0 && battleState != BattleState.LOSE)
+        {
+            ChangeState(BattleState.WIN);  // if roster is empty trigger WinBattle via ChangeState
+        }
+    }
+
+    public IEnumerator ExecuteEnemyTurn(BaseBattleUnit enemy, EnemyTurnLogic turnLogic)
+    {
+        switch (turnLogic.actionType)
+        {
+            case EnemyActionType.BASIC_ATTACK:  // if the actionType is basic attack, do the damage calc and deal the damage
+                int damage = enemy.CalculateDamage(turnLogic.target);
+                turnLogic.target.TakeDamage(damage);
+                break;
+
+            case EnemyActionType.SKILL:  // TODO: add skills
+                break;
+        }
+
         yield return null;
     }
     #endregion

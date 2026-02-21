@@ -9,8 +9,7 @@ public class EncounterData : ScriptableObject
 [System.Serializable]
 public class EncounterSlot
 {
-    public EnemyUnit enemyData;
+    public BaseEnemyUnit enemyData;
     public GameObject enemyPrefab;
     public Vector3 enemyPosition;
-    // TODO: Terrain data (how the battlefield will look like) should also be stored in here
 }
