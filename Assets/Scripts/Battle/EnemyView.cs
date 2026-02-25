@@ -7,7 +7,6 @@ public class EnemyView : MonoBehaviour
     public void Initialize(BaseBattleUnit unit)  // binds BattleUnit instance to the EnemyView and EnemyView to gameobject
     {
         enemyUnit = unit;
-        unit.SetGameObject(gameObject);
     }
 
     void OnMouseDown()  // when clicked on 

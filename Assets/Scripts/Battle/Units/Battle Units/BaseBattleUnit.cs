@@ -10,6 +10,9 @@ public class BaseBattleUnit
     public int maxhp, hp, str, con, intel, res;
     public int maxsp, sp;
 
+    public System.Action OnHPChanged;  // event for when hp changes, mostly for HUD updates
+    public System.Action OnSPChanged;  // ditto for sp
+
     public bool isPlayer;  // whether the unit is Player or Enemy
     private GameObject gameObjectInstance;  // gameObject of enemies
 
@@ -18,9 +21,18 @@ public class BaseBattleUnit
         gameObjectInstance = gameObject;
     }
 
+    public GameObject GetGameObject()
+    {
+        return gameObjectInstance;
+    }
+
     public void TakeDamage(int damage)  // Take damage, if hp drops down to 0 trigger death
     {
         hp -= Mathf.Max(0, damage);
+        hp = Mathf.Max(0, hp);  // clamp the hp value to prevent negative hp
+
+        OnHPChanged?.Invoke();  // invoke the event when hp changes
+
         if (hp <= 0)
         {
             Die();
@@ -35,8 +47,6 @@ public class BaseBattleUnit
         // scale the damage according to level difference and variation and turn it to an integer
         damage = Mathf.CeilToInt(damage * ((1 + (level - 1) * 0.1f) * randomVariation)); 
 
-        Debug.Log(unitName + " dealt " + damage + " damage to " + target.baseData.unitName + "!"); 
-
         return damage;
     }
 
@@ -45,11 +55,12 @@ public class BaseBattleUnit
         if (isPlayer) 
         {
             BattleManager.instance.ChangeState(BattleState.LOSE);  // trigger gameover
-            Debug.Log("Knocked out... Game Over!");
+            BattleMessage.instance.Show("You were defeated...");  // player death message
         }
         else  // if enemy
         {
             gameObjectInstance.SetActive(false);  // TODO: replace this with animation later (probably)
+            BattleMessage.instance.Show(unitName + " was defeated!");  // enemy death message
             BattleManager.instance.NotifyEnemyDefeated(this);  // Remove enemy from roster in BattleManager
         }
     }

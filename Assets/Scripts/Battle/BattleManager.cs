@@ -27,12 +27,11 @@ public class BattleManager : MonoBehaviour
     // singleton instance
     public static BattleManager instance;
 
-    // #1 -> HUD system
     // #2 -> Action Commands
     // #3 -> Skills 
     // #4 -> Items 
-    // #6 -> Make Test Dungeon
-    // #5 -> Run and battle/overworld transition
+    // #5 -> Make Test Dungeon
+    // #6 -> Run and battle/overworld transition
 
     void Awake()
     {
@@ -64,19 +63,17 @@ public class BattleManager : MonoBehaviour
                 StartCoroutine(InitializeBattle());
                 break;
             case BattleState.PLAYER:
-                Debug.Log("PLAYER");
+                BattleMessage.instance.Show("Player Turn");
                 StartCoroutine(StartPlayerTurn());
                 break;
             case BattleState.ENEMY:
-                Debug.Log("ENEMY");
+                BattleMessage.instance.Show("Enemy Turn");
                 StartCoroutine(StartEnemyTurn());
                 break;
             case BattleState.WIN:
-                Debug.Log("WIN");
                 StartCoroutine(WinBattle());
                 break;
             case BattleState.LOSE:
-                Debug.Log("LOSE");
                 StartCoroutine(LoseBattle());
                 break;
         }
@@ -85,7 +82,9 @@ public class BattleManager : MonoBehaviour
     // TODO: waitforseconds on all IEnumerators
     public IEnumerator InitializeBattle()
     {
-        playerUnit = new BaseBattleUnit(playerData);  // set player unit (will probably need updating)
+        playerUnit = new BaseBattleUnit(playerData);  // set player unit 
+        HUD_Manager.instance.InitializePlayer(playerUnit);  // set player HUD 
+
         foreach (EncounterSlot slot in encounterData.enemies)
         {
             // Create a new BattleUnit instance from the enemy data and add it to the enemy roster
@@ -101,6 +100,8 @@ public class BattleManager : MonoBehaviour
             );
 
             enemyGameObject.GetComponent<EnemyView>().Initialize(enemyBattleUnit);  // linking the EnemyView with the BattleUnit
+            enemyBattleUnit.SetGameObject(enemyGameObject);  // connect enemy battleunit with its gameObject
+            HUD_Manager.instance.AddEnemy(enemyBattleUnit);  // set up enemy HUD
 
             enemyGameObject.name = enemyBattleUnit.unitName;  // TODO: Differentiating enemies with same name by adding A B C etc.
         }
@@ -166,13 +167,13 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator WinBattle()
     {
-        Debug.Log("YOU WON!");
+        BattleMessage.instance.Show("Victory!");
         yield return null;
     }
 
     public IEnumerator LoseBattle()
     {
-        Debug.Log("YOU LOSE");
+        Debug.Log("GAMEOVER");  // placeholder
         yield return null;
     }
     #endregion
@@ -226,6 +227,8 @@ public class BattleManager : MonoBehaviour
         {
             yield break; 
         }
+
+        BattleMessage.instance.Show(playerUnit.unitName + " attacks " + target.unitName + "!");  // attack message
 
         int damage = playerUnit.CalculateDamage(target);
         target.TakeDamage(damage);
@@ -283,6 +286,7 @@ public class BattleManager : MonoBehaviour
     public void NotifyEnemyDefeated(BaseBattleUnit enemy)
     {
         enemyUnits.Remove(enemy);  // remove enemy from list
+        HUD_Manager.instance.RemoveEnemy(enemy);  // remove enemy HUD
 
         if (enemyUnits.Count == 0 && battleState != BattleState.LOSE)
         {
@@ -295,6 +299,7 @@ public class BattleManager : MonoBehaviour
         switch (turnLogic.actionType)
         {
             case EnemyActionType.BASIC_ATTACK:  // if the actionType is basic attack, do the damage calc and deal the damage
+                BattleMessage.instance.Show(enemy.unitName + " attacks " + turnLogic.target.unitName + "!");  // attack message
                 int damage = enemy.CalculateDamage(turnLogic.target);
                 turnLogic.target.TakeDamage(damage);
                 break;
