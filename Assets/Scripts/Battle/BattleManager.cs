@@ -23,15 +23,11 @@ public class BattleManager : MonoBehaviour
 
     // MISC
     public Transform enemyInstantiateParent;  // parent object for all instantiated enemies, just for organization purposes
+    public SkillData basicAttackSkill;  // prompt data for basic attack (temporary)
 
     // singleton instance
     public static BattleManager instance;
 
-    // #2 -> Action Commands
-    // #3 -> Skills 
-    // #4 -> Items 
-    // #5 -> Make Test Dungeon
-    // #6 -> Run and battle/overworld transition
 
     void Awake()
     {
@@ -213,14 +209,11 @@ public class BattleManager : MonoBehaviour
     {
         Debug.Log("Selected " + target);
         playerPhaseState = PlayerPhaseState.WAITING;
-        StartCoroutine(ExecutePlayerAction(target));
+        StartCoroutine(ExecuteSkill(target, basicAttackSkill));
     }
 
-
-    public IEnumerator ExecutePlayerAction(BaseBattleUnit target)
+    public IEnumerator ExecuteSkill(BaseBattleUnit target, SkillData skill)
     {
-        // TODO: make this modular for Skill and Item usage
-
         yield return new WaitForSeconds(0.5f);
 
         if (battleState != BattleState.PLAYER)  // failsafe to prevent state confusion
@@ -228,17 +221,65 @@ public class BattleManager : MonoBehaviour
             yield break; 
         }
 
-        BattleMessage.instance.Show(playerUnit.unitName + " attacks " + target.unitName + "!");  // attack message
+        BattleMessage.instance.Show(playerUnit.unitName + " used " + basicAttackSkill.skillName + "!");  // attack message
 
-        int damage = playerUnit.CalculateDamage(target);
-        target.TakeDamage(damage);
+        PromptResult promptResult = null;  // make a new empty prompt result
+        bool promptFinished = false;  // safeguard bool
 
-        if (battleState != BattleState.PLAYER)  // failsafe to prevent state confusion
+        // play the pattern, assign the result returned into promptResult and set promptFinished to true
+        yield return StartCoroutine(
+            PromptManager.instance.PlayPattern(
+                skill.promptPattern,
+                (result) =>
+                {
+                    promptResult = result;
+                    promptFinished = true;
+                }
+            )
+        );
+
+        while (!promptFinished)  // if prompt didn't finish, wait here in case something unprecedented happened
         {
-            yield break; 
+            yield return null;
         }
 
-        // TODO: HUD_Manager -> enemy hp update
+        if (promptResult.IsCompleteMiss())
+        {
+            BattleMessage.instance.Show("Miss!");
+        }
+        else
+        {
+            switch (skill.skillType)
+            {
+                case SkillType.DAMAGE:
+                    int baseDamage = playerUnit.CalculateDamage(target);
+
+                    int finalDamage = Mathf.RoundToInt(baseDamage * promptResult.GetDamageMultiplier() * skill.basePower);
+
+                    target.TakeDamage(finalDamage);
+
+                    break;
+
+                case SkillType.HEAL:
+                    int healAmount = Mathf.RoundToInt(playerUnit.intel * promptResult.GetDamageMultiplier() * skill.basePower);
+
+                    target.hp = Mathf.Min(target.hp + healAmount, target.maxhp);
+                    target.OnHPChanged?.Invoke();
+
+                    break;
+
+                case SkillType.SUPPORT:
+                    // TODO: implement support skills
+                    break;
+                
+                case SkillType.OTHER:
+                    break;
+                
+                default:
+                    break;
+            }
+        }
+
         yield return new WaitForSeconds(0.5f); // animations and shit go here
 
         if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)

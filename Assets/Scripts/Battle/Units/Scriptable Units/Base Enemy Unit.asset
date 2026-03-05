@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyUnit
   unitName: Enemy
   level: 1
-  maxhp: 3
-  hp: 3
+  maxhp: 5
+  hp: 5
   str: 2
   con: 2
   intel: 2
