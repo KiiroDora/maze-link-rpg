@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: Test Pattern
   m_EditorClassIdentifier: Assembly-CSharp::ActionPromptData
   nodes:
-  - position: {x: 50, y: 100}
+  - type: 1
+    position: {x: 400, y: 0}
     spawnTime: 1
-  - position: {x: 100, y: 100}
-    spawnTime: 2
-  - position: {x: 150, y: 100}
-    spawnTime: 3
-  approachTime: 0.8
+    duration: 2
+    endPosition: {x: -400, y: 0}
+    requiredSpin: 1440

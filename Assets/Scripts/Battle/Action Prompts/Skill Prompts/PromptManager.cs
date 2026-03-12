@@ -4,7 +4,11 @@ using System.Collections.Generic;
 
 public class PromptManager : MonoBehaviour
 {
-    public PromptObject promptPrefab;  // prefab for prompt circles
+    // prefabs for prompts
+    public TapPrompt tapPrefab;  
+    public SlidePrompt slidePrefab;
+    public SpinPrompt spinPrefab;
+
     public RectTransform promptContainer;  // empty container object for prompt circles
 
     private PromptResult result;  // the result to be fed into battle manager
@@ -45,20 +49,41 @@ public class PromptManager : MonoBehaviour
                 yield return new WaitForSeconds(waitTime); 
             }
 
-            SpawnPrompt(node, pattern.approachTime);
+            SpawnPrompt(node);
         }
 
-        float lastNodeSpawnTime = pattern.nodes[pattern.nodes.Count - 1].spawnTime;  
-        yield return new WaitForSeconds(lastNodeSpawnTime + pattern.approachTime);  // wait until the last circle finishes
+        PromptNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
+        float lastNodeSpawnTime = lastNode.spawnTime;
+        yield return new WaitForSeconds(lastNodeSpawnTime + lastNode.duration);  // wait until the last circle finishes
 
         onComplete?.Invoke(result);
     }
 
-    void SpawnPrompt(PromptNode node, float approachTime)
+    void SpawnPrompt(PromptNode node)
     {
-        PromptObject obj = Instantiate(promptPrefab, promptContainer);  // create gameobject for the prompt circle
+        switch(node.type)
+        {
+            case PromptNodeType.TAP:
 
-        obj.Initialize(node.position, approachTime, RegisterHit);  // initialize the prompt circle with position and timing
+                TapPrompt tap = Instantiate(tapPrefab, promptContainer);  // create gameobject for the prompt circle
+                tap.Initialize(node.position, node.duration, RegisterHit);  // initialize the prompt circle with position and timing
+
+                break;
+
+            case PromptNodeType.SLIDE:
+
+                SlidePrompt slide = Instantiate(slidePrefab, promptContainer);
+                slide.Initialize(node.position, node.endPosition, node.duration, RegisterHit);  // also include end position for slide
+
+                break;
+
+            case PromptNodeType.SPIN:
+
+                SpinPrompt spin = Instantiate(spinPrefab, promptContainer);
+                spin.Initialize(node.position, node.requiredSpin, node.duration, RegisterHit);  // include spin duration for spin
+
+                break;
+        }
     }
 
     void RegisterHit(PromptHitType hit)  // increment results according to each hit's hit type 

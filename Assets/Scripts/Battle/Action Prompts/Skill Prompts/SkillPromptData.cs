@@ -5,13 +5,20 @@ using System.Collections.Generic;
 public class ActionPromptData : ScriptableObject  // object that holds all data for a skill action prompt pattern
 {
     public List<PromptNode> nodes;  // a list of all circles in the prompt
-
-    public float approachTime = 0.8f;  // the time window for the outer circle to shrink and match with the prompt circle
 }
+
+
+public enum PromptNodeType { TAP, SLIDE, SPIN }
 
 [System.Serializable]
 public class PromptNode
 {
+    public PromptNodeType type;
+
     public Vector2 position;
     public float spawnTime;
+    public float duration = 0.8f;  // the time window for interaction
+    
+    public Vector2 endPosition;  // for slide inputs
+    public float requiredSpin = 720f;  // for spin inputs
 }

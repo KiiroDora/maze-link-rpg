@@ -2759,7 +2759,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f343a17c20a2e44db274cf475aed22a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PromptManager
-  promptPrefab: {fileID: 369159623530008536, guid: 7b396c96a90228d4ca83c42ade8d5132, type: 3}
+  tapPrefab: {fileID: 369159623530008536, guid: 7b396c96a90228d4ca83c42ade8d5132, type: 3}
+  slidePrefab: {fileID: 2824964074065212132, guid: b5f1ef5c151291e448c1bdb19b5aa32a, type: 3}
+  spinPrefab: {fileID: 1826004965783804507, guid: 464751c99698c1f4881a3fd713fef473, type: 3}
   promptContainer: {fileID: 1267599992}
 --- !u!1 &1723527595
 GameObject:

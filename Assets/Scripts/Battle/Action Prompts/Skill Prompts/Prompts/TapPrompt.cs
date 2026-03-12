@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System;
 
-public class PromptObject : MonoBehaviour
+public class TapPrompt : MonoBehaviour
 {
     public RectTransform circleRect;  // the actual clickable circle part
     public RectTransform approachCircle;  // the larger circle that shrinks onto the main circle
