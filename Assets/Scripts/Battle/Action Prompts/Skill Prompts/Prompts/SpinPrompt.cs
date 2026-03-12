@@ -67,7 +67,7 @@ public class SpinPrompt : MonoBehaviour
 
         lastMouse = currentMouse;  // update last mouse position
 
-        if (accumulatedSpin >= requiredSpin)  // Perfect condition
+        if (accumulatedSpin >= requiredSpin && !resolved)  // Perfect condition
         {
             resolved = true; // set input as resolved
             callback?.Invoke(PromptHitType.PERFECT);

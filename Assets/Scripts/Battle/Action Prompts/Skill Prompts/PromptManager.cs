@@ -42,21 +42,35 @@ public class PromptManager : MonoBehaviour
 
         foreach (var node in pattern.nodes)
         {
-            float waitTime = startTime + node.spawnTime - Time.time;  // time between spawning of each prompt circle
+            StartCoroutine(SpawnPromptCoroutine(node, startTime));
+        }
 
-            if (waitTime > 0)  // wait
+        float patternEndTime = 0f;
+
+        foreach (var node in pattern.nodes)  // calculate the time the entire pattern would take
+        {
+            float endTime = node.spawnTime + node.duration;
+            if (endTime > patternEndTime) 
+            {
+                patternEndTime = endTime; 
+            }
+        }
+
+        yield return new WaitForSeconds(patternEndTime);  // wait for entire pattern to finish
+
+        onComplete?.Invoke(result);
+    }
+
+    IEnumerator SpawnPromptCoroutine(PromptNode node, float startTime)
+    {
+        float waitTime = startTime + node.spawnTime - Time.time;  // time between spawning of each prompt circle
+
+        if (waitTime > 0)  // wait
             {
                 yield return new WaitForSeconds(waitTime); 
             }
 
-            SpawnPrompt(node);
-        }
-
-        PromptNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
-        float lastNodeSpawnTime = lastNode.spawnTime;
-        yield return new WaitForSeconds(lastNodeSpawnTime + lastNode.duration);  // wait until the last circle finishes
-
-        onComplete?.Invoke(result);
+        SpawnPrompt(node);
     }
 
     void SpawnPrompt(PromptNode node)

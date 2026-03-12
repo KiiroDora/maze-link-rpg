@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ public class BaseBattleUnit
 
     public bool isPlayer;  // whether the unit is Player or Enemy
     private GameObject gameObjectInstance;  // gameObject of enemies
+
+    public List<GuardPromptData> guardPatterns;  // list of guard patterns this enemy can use
+
 
     public void SetGameObject(GameObject gameObject)
     {
@@ -65,9 +69,29 @@ public class BaseBattleUnit
         }
     }
 
+    GuardPromptData ChooseGuardPattern()  // randomly chooses a pattern for now
+    {
+        if (guardPatterns == null || guardPatterns.Count == 0)  // safeguard
+        {
+            return null; 
+        }
+
+        int index = Random.Range(0, guardPatterns.Count);
+        return guardPatterns[index];
+    }
+
     public EnemyTurnLogic DecideEnemyAction(BaseBattleUnit player)
     {
-        return new EnemyTurnLogic(EnemyActionType.BASIC_ATTACK, player);  // all enemies do basic attack on player for now
+        GuardPromptData pattern = ChooseGuardPattern();
+
+        return new EnemyTurnLogic(
+            EnemyActionType.BASIC_ATTACK,  // all enemies do basic attack on player for now
+            this,
+            player,
+            pattern
+        );
+ 
+        // TODO: add new enemy action types
     }
 
     public BaseBattleUnit(BaseUnit data)  // for creating a BaseBattleUnit out of the BaseUnit data
@@ -89,9 +113,10 @@ public class BaseBattleUnit
             maxsp = player.maxsp;
             sp = player.maxsp;
         }
-        else if (data is BaseEnemyUnit)  // if the BaseUnit is EnemyUnit
+        else if (data is BaseEnemyUnit enemy)  // if the BaseUnit is EnemyUnit
         {
             isPlayer = false;
+            guardPatterns = enemy.guardPatterns;
         }
     }
 }

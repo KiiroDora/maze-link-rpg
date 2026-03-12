@@ -117,6 +117,9 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator StartEnemyTurn()
     {
+        // create a list of enemy actions
+        List<EnemyTurnLogic> queuedActions = new List<EnemyTurnLogic>();
+
         // create a copy of the list to prevent collection issues as enemies are removed off the list while iterating in the for loop
         List<BaseBattleUnit> enemyUnitsSnapshot = new List<BaseBattleUnit>(enemyUnits);  
 
@@ -135,30 +138,49 @@ public class BattleManager : MonoBehaviour
             }
 
             EnemyTurnLogic turnLogic = enemy.DecideEnemyAction(playerUnit);  // get turn logic from enemy battleunit
-
-            yield return new WaitForSeconds(0.5f);  // filler, animations will go here
             
-            if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
-            {
-                yield break;
-            }
-
-            yield return ExecuteEnemyTurn(enemy, turnLogic);  // execute the action in modular fashion!
-
-            if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
-            {
-                yield break;
-            }
-
-            yield return new WaitForSeconds(0.5f);
+            queuedActions.Add(turnLogic);  // add logic to queue list
         }
 
-        if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn
+        for (int i = 0; i < queuedActions.Count; i++)  // go through all queued actions
         {
-            yield break;
+            EnemyTurnLogic action = queuedActions[i];
+
+            GuardResult guardResult = null;
+            bool guardFinished = false;  // failsafe bool
+
+            if (action.guardPattern == null)  // failsafe for empty guard pattern
+            {
+                guardResult = new GuardResult();
+                guardFinished = true;
+            }
+            else
+            {
+                // play the guard pattern and assign result in guardResult once it's finished
+                yield return StartCoroutine( 
+                    GuardPromptManager.instance.PlayPattern(
+                        action.guardPattern,
+                        (result) =>
+                        {
+                            guardResult = result;
+                            guardFinished = true;
+                        }
+                    )
+                );
+            }
+
+            while (!guardFinished)  // block coroutine until guard pattern finishes
+            {
+                yield return null;
+            }
+
+            yield return StartCoroutine(ExecuteEnemyTurn(action.attacker, action, guardResult));  // execute the turn
         }
 
-        ChangeState(BattleState.PLAYER);  // change to player turn
+        if (battleState == BattleState.ENEMY) 
+        {
+            ChangeState(BattleState.PLAYER);  // change to player turn if on enemy turn
+        }
     }
 
     public IEnumerator WinBattle()
@@ -335,21 +357,26 @@ public class BattleManager : MonoBehaviour
         }
     }
 
-    public IEnumerator ExecuteEnemyTurn(BaseBattleUnit enemy, EnemyTurnLogic turnLogic)
+    public IEnumerator ExecuteEnemyTurn(BaseBattleUnit enemy, EnemyTurnLogic turnLogic, GuardResult guardResult)
     {
+        float damageMultiplier = guardResult.GetDamageMultiplier();  // get the multiplier from the guard prompt result
+
         switch (turnLogic.actionType)
         {
             case EnemyActionType.BASIC_ATTACK:  // if the actionType is basic attack, do the damage calc and deal the damage
                 BattleMessage.instance.Show(enemy.unitName + " attacks " + turnLogic.target.unitName + "!");  // attack message
+
                 int damage = enemy.CalculateDamage(turnLogic.target);
-                turnLogic.target.TakeDamage(damage);
+                int finalDamage = Mathf.RoundToInt(damage * damageMultiplier);
+
+                turnLogic.target.TakeDamage(finalDamage);
                 break;
 
             case EnemyActionType.SKILL:  // TODO: add skills
                 break;
         }
 
-        yield return null;
+        yield return new WaitForSeconds(0.4f); 
     }
     #endregion
 }

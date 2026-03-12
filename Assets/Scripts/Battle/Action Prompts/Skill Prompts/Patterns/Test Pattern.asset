@@ -14,8 +14,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ActionPromptData
   nodes:
   - type: 1
+    position: {x: 400, y: 200}
+    spawnTime: 0.5
+    duration: 3
+    endPosition: {x: -400, y: 200}
+    requiredSpin: 1440
+  - type: 0
+    position: {x: 300, y: 0}
+    spawnTime: 2
+    duration: 1
+    endPosition: {x: -400, y: 0}
+    requiredSpin: 1440
+  - type: 0
     position: {x: 400, y: 0}
-    spawnTime: 1
+    spawnTime: 2.5
+    duration: 1
+    endPosition: {x: -400, y: 0}
+    requiredSpin: 1440
+  - type: 0
+    position: {x: 500, y: 0}
+    spawnTime: 3
+    duration: 1
+    endPosition: {x: -400, y: 0}
+    requiredSpin: 1440
+  - type: 2
+    position: {x: 0, y: 0}
+    spawnTime: 5
     duration: 2
     endPosition: {x: -400, y: 0}
     requiredSpin: 1440

@@ -20,3 +20,6 @@ MonoBehaviour:
   con: 2
   intel: 2
   res: 2
+  guardPatterns:
+  - {fileID: 11400000, guid: 7d6735948251eba4a9707684ce0fc4db, type: 2}
+  - {fileID: 11400000, guid: 7d6735948251eba4a9707684ce0fc4db, type: 2}

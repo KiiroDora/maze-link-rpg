@@ -50,6 +50,7 @@ public class TapPrompt : MonoBehaviour
         }
     }
 
+    // TODO: turn this into pointer event
     public void OnClick()  // when the circle is clicked on
     {
         if (resolved)  // blocks double clicking
