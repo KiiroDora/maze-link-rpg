@@ -234,6 +234,19 @@ public class BattleManager : MonoBehaviour
         StartCoroutine(ExecuteSkill(target, basicAttackSkill));
     }
 
+    float GetHitMultiplier(SkillPrompt.PromptHitType hit)  // returns multiplier depending on performance
+    {
+        switch (hit)
+        {
+            case SkillPrompt.PromptHitType.PERFECT:
+                return 1.5f;
+            case SkillPrompt.PromptHitType.GOOD:
+                return 1f;
+            default:
+                return 0f;
+        }
+    }
+
     public IEnumerator ExecuteSkill(BaseBattleUnit target, SkillData skill)
     {
         yield return new WaitForSeconds(0.5f);
@@ -245,61 +258,47 @@ public class BattleManager : MonoBehaviour
 
         BattleMessage.instance.Show(playerUnit.unitName + " used " + basicAttackSkill.skillName + "!");  // attack message
 
-        PromptResult promptResult = null;  // make a new empty prompt result
-        bool promptFinished = false;  // safeguard bool
+        bool patternFinished = false;
 
-        // play the pattern, assign the result returned into promptResult and set promptFinished to true
         yield return StartCoroutine(
-            PromptManager.instance.PlayPattern(
+            PromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
                 skill.promptPattern,
-                (result) =>
+                (hit) =>
                 {
-                    promptResult = result;
-                    promptFinished = true;
+                    if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
+                    {
+                        return; 
+                    }
+
+                    float performanceMultiplier = GetHitMultiplier(hit);
+                    Debug.Log("performance multiplier: " + performanceMultiplier );
+
+                    switch (skill.skillType)
+                    {
+                        case SkillType.DAMAGE:
+                            int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(target);
+                            int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                            Debug.Log("final damage: " + finalDamage );
+                            target.TakeDamage(finalDamage);
+                            break;
+
+                        case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                            int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                            target.hp = Mathf.Min(target.hp + healAmount, target.maxhp);
+                            target.OnHPChanged?.Invoke();
+                            break;
+                    }
+                },
+                () =>
+                {
+                    patternFinished = true;  // mark pattern as finished
                 }
             )
         );
 
-        while (!promptFinished)  // if prompt didn't finish, wait here in case something unprecedented happened
+        while (!patternFinished)  // wait for pattern to finish
         {
             yield return null;
-        }
-
-        if (promptResult.IsCompleteMiss())
-        {
-            BattleMessage.instance.Show("Miss!");
-        }
-        else
-        {
-            switch (skill.skillType)
-            {
-                case SkillType.DAMAGE:
-                    int baseDamage = playerUnit.CalculateDamage(target);
-
-                    int finalDamage = Mathf.RoundToInt(baseDamage * promptResult.GetDamageMultiplier() * skill.basePower);
-
-                    target.TakeDamage(finalDamage);
-
-                    break;
-
-                case SkillType.HEAL:
-                    int healAmount = Mathf.RoundToInt(playerUnit.intel * promptResult.GetDamageMultiplier() * skill.basePower);
-
-                    target.hp = Mathf.Min(target.hp + healAmount, target.maxhp);
-                    target.OnHPChanged?.Invoke();
-
-                    break;
-
-                case SkillType.SUPPORT:
-                    // TODO: implement support skills
-                    break;
-                
-                case SkillType.OTHER:
-                    break;
-                
-                default:
-                    break;
-            }
         }
 
         yield return new WaitForSeconds(0.5f); // animations and shit go here
@@ -366,7 +365,7 @@ public class BattleManager : MonoBehaviour
             case EnemyActionType.BASIC_ATTACK:  // if the actionType is basic attack, do the damage calc and deal the damage
                 BattleMessage.instance.Show(enemy.unitName + " attacks " + turnLogic.target.unitName + "!");  // attack message
 
-                int damage = enemy.CalculateDamage(turnLogic.target);
+                int damage = enemy.CalculateDamageMultiplier(turnLogic.target);
                 int finalDamage = Mathf.RoundToInt(damage * damageMultiplier);
 
                 turnLogic.target.TakeDamage(finalDamage);

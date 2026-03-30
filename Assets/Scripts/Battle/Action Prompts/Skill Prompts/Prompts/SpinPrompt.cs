@@ -1,7 +1,7 @@
 using UnityEngine;
 using System;
 
-public class SpinPrompt : MonoBehaviour
+public class SpinPrompt : SkillPrompt
 {
     public RectTransform spinner;  // spinner's transform
 
@@ -11,12 +11,10 @@ public class SpinPrompt : MonoBehaviour
     Vector2 lastMouse;
     Vector2 spinnerCenter;  // center position of spinner
 
-    float duration;
-    float timer;
+    public Action<PromptHitType> callback;
 
     bool resolved;
 
-    Action<PromptHitType> callback;
 
     public void Initialize(Vector2 pos, float requiredSpinDegrees, float approachTime, Action<PromptHitType> onHit)
     {

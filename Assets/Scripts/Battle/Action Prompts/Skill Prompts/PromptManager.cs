@@ -11,8 +11,6 @@ public class PromptManager : MonoBehaviour
 
     public RectTransform promptContainer;  // empty container object for prompt circles
 
-    private PromptResult result;  // the result to be fed into battle manager
-
     public static PromptManager instance;
 
 
@@ -28,92 +26,62 @@ public class PromptManager : MonoBehaviour
         }
     }
 
-    public IEnumerator PlayPattern(ActionPromptData pattern, System.Action<PromptResult> onComplete) // executes a prompt pattern
+    // executes a prompt pattern
+    public IEnumerator PlayPattern(ActionPromptData pattern, System.Action<SkillPrompt.PromptHitType> onNodeResolved, System.Action onComplete)
     {
         if (pattern.nodes.Count == 0)  // safeguard for empty patterns
         {
-            onComplete?.Invoke(new PromptResult());
+            onComplete?.Invoke();
             yield break;
         }
-
-        result = new PromptResult();  // create new result object
 
         float startTime = Time.time;  // record the time of the pattern starting
 
         foreach (var node in pattern.nodes)
         {
-            StartCoroutine(SpawnPromptCoroutine(node, startTime));
-        }
+            pattern.currentNode = node;
+            float waitTime = startTime + node.spawnTime - Time.time;  // calculate the time needed to resolve the node
 
-        float patternEndTime = 0f;
-
-        foreach (var node in pattern.nodes)  // calculate the time the entire pattern would take
-        {
-            float endTime = node.spawnTime + node.duration;
-            if (endTime > patternEndTime) 
-            {
-                patternEndTime = endTime; 
-            }
-        }
-
-        yield return new WaitForSeconds(patternEndTime);  // wait for entire pattern to finish
-
-        onComplete?.Invoke(result);
-    }
-
-    IEnumerator SpawnPromptCoroutine(PromptNode node, float startTime)
-    {
-        float waitTime = startTime + node.spawnTime - Time.time;  // time between spawning of each prompt circle
-
-        if (waitTime > 0)  // wait
+            if (waitTime > 0) 
             {
                 yield return new WaitForSeconds(waitTime); 
             }
 
-        SpawnPrompt(node);
+            SpawnPrompt(node, onNodeResolved);
+        }
+
+        PromptNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
+        float patternEndTime = startTime + lastNode.spawnTime + lastNode.duration;  // the pattern ends after the last node resolves
+        float remainingTime = patternEndTime - Time.time;
+
+        if (remainingTime > 0)  // wait for pattern to end if there's still time left
+        {
+            yield return new WaitForSeconds(remainingTime);
+        }
+
+        onComplete?.Invoke();
     }
 
-    void SpawnPrompt(PromptNode node)
+    void SpawnPrompt(PromptNode node, System.Action<SkillPrompt.PromptHitType> onNodeResolved)
     {
         switch(node.type)
         {
             case PromptNodeType.TAP:
 
                 TapPrompt tap = Instantiate(tapPrefab, promptContainer);  // create gameobject for the prompt circle
-                tap.Initialize(node.position, node.duration, RegisterHit);  // initialize the prompt circle with position and timing
-
+                tap.Initialize(node.position, node.duration, onNodeResolved);  // initialize the prompt circle with position and timing
                 break;
 
             case PromptNodeType.SLIDE:
 
                 SlidePrompt slide = Instantiate(slidePrefab, promptContainer);
-                slide.Initialize(node.position, node.endPosition, node.duration, RegisterHit);  // also include end position for slide
-
+                slide.Initialize(node.position, node.endPosition, node.duration, onNodeResolved);  // also include end position for slide
                 break;
 
             case PromptNodeType.SPIN:
 
                 SpinPrompt spin = Instantiate(spinPrefab, promptContainer);
-                spin.Initialize(node.position, node.requiredSpin, node.duration, RegisterHit);  // include spin duration for spin
-
-                break;
-        }
-    }
-
-    void RegisterHit(PromptHitType hit)  // increment results according to each hit's hit type 
-    {
-        switch(hit)
-        {
-            case PromptHitType.PERFECT:
-                result.perfect++;
-                break;
-
-            case PromptHitType.GOOD:
-                result.good++;
-                break;
-
-            case PromptHitType.MISS:
-                result.miss++;
+                spin.Initialize(node.position, node.requiredSpin, node.duration, onNodeResolved);  // include spin duration for spin
                 break;
         }
     }

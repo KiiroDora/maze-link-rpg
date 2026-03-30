@@ -53,19 +53,19 @@ public class GuardPromptManager : MonoBehaviour
         prompt.Initialize(node.interactionTime, RegisterHit);
     }
 
-    void RegisterHit(PromptHitType hit)
+    void RegisterHit(SkillPrompt.PromptHitType hit)
     {
         switch (hit)
         {
-            case PromptHitType.PERFECT:
+            case SkillPrompt.PromptHitType.PERFECT:
                 result.perfect++;
                 break;
 
-            case PromptHitType.GOOD:
+            case SkillPrompt.PromptHitType.GOOD:
                 result.good++;
                 break;
 
-            case PromptHitType.MISS:
+            case SkillPrompt.PromptHitType.MISS:
                 result.miss++;
                 break;
         }

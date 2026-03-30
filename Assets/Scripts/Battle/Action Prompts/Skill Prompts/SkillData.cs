@@ -7,8 +7,6 @@ public class SkillData : ScriptableObject
 
     public int spCost;
 
-    public float basePower = 1f;  // base damage multiplier for the skill
-
     public bool requiresPrompt = true;
 
     public ActionPromptData promptPattern;

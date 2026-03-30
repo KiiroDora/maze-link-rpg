@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using UnityEngine.EventSystems;
 
-public class SlidePrompt : MonoBehaviour, IPointerDownHandler, IPointerUpHandler  // the latter two are needed for mouse interactions
+public class SlidePrompt : SkillPrompt, IPointerDownHandler, IPointerUpHandler  // the latter two are needed for mouse interactions
 {
     public RectTransform startCircle;  // circle to start holding
     public RectTransform endCircle;  // circle to release at
@@ -10,12 +10,9 @@ public class SlidePrompt : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     bool holding;  // = true when holding down the circle
     bool resolved = false;  // bool to prevent stacking inputs
 
-    float lifetime;  // how long the prompt will last
-    float timer;  // basic timer
+    public Action<PromptHitType> callback;
 
     Vector2 endPos;  // position to finish on
-
-    Action<PromptHitType> callback;
 
 
     public void Initialize(Vector2 start, Vector2 end, float time, Action<PromptHitType> onHit)
@@ -25,7 +22,7 @@ public class SlidePrompt : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
         startCircle.anchoredPosition = start;
         endCircle.anchoredPosition = end;
 
-        lifetime = time;
+        duration = time;
         callback = onHit;
     }
 
@@ -56,7 +53,7 @@ public class SlidePrompt : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
                 Destroy(gameObject); 
             }
 
-            if (timer >= lifetime)  // if timer goes above the set lifetime
+            if (timer >= duration)  // if timer goes above the set duration
             {
                 if (distance < 100f)  // Good conditions
                 {

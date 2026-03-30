@@ -43,15 +43,12 @@ public class BaseBattleUnit
         }
     }
 
-    public int CalculateDamage(BaseBattleUnit target)
+    public int CalculateDamageMultiplier(BaseBattleUnit target)
     {
-        int damage = Mathf.Max(1, str - target.con);  // substract target def from atk, minimum of 1 damage
-        float randomVariation = Random.Range(0.8f, 1.2f);  // random scale for damage variation
+        int damageMultiplier = Mathf.Max(0, str / target.con);  // derive multiplier from attack / defense
+        Debug.Log("base dmg multiplier: " + damageMultiplier);
 
-        // scale the damage according to level difference and variation and turn it to an integer
-        damage = Mathf.CeilToInt(damage * ((1 + (level - 1) * 0.1f) * randomVariation)); 
-
-        return damage;
+        return damageMultiplier;
     }
 
     public void Die()

@@ -2,18 +2,15 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using System;
 
-public class GuardPrompt : MonoBehaviour, IPointerDownHandler
+public class GuardPrompt : SkillPrompt, IPointerDownHandler
 {
-    float lifetime;  // how long the prompt will last
-    float timer;  // basic timer
-
     bool resolved;  // bool to prevent double clicking
 
     Action<PromptHitType> callback;
 
     public void Initialize(float time, Action<PromptHitType> onHit)
     {
-        lifetime = time;
+        duration = time;
         callback = onHit;
     }
 
@@ -26,7 +23,7 @@ public class GuardPrompt : MonoBehaviour, IPointerDownHandler
 
         timer += Time.deltaTime;  // increment time for timer
 
-        if (timer >= lifetime)  // if timer expires, it's a miss
+        if (timer >= duration)  // if timer expires, it's a miss
         {
             resolved = true;
             callback?.Invoke(PromptHitType.MISS);
@@ -42,7 +39,7 @@ public class GuardPrompt : MonoBehaviour, IPointerDownHandler
         }
         resolved = true;
 
-        if (timer < lifetime * 0.4f)  // perfect criteria
+        if (timer < duration * 0.4f)  // perfect criteria
         {
             callback?.Invoke(PromptHitType.PERFECT); 
         }

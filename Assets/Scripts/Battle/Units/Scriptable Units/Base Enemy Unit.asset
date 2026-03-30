@@ -16,10 +16,10 @@ MonoBehaviour:
   level: 1
   maxhp: 5
   hp: 5
-  str: 2
-  con: 2
-  intel: 2
-  res: 2
+  str: 1
+  con: 5
+  intel: 5
+  res: 5
   guardPatterns:
   - {fileID: 11400000, guid: 7d6735948251eba4a9707684ce0fc4db, type: 2}
   - {fileID: 11400000, guid: 7d6735948251eba4a9707684ce0fc4db, type: 2}
