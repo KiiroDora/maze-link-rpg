@@ -37,7 +37,7 @@ public class BaseBattleUnit
 
         OnHPChanged?.Invoke();  // invoke the event when hp changes
 
-        if (hp <= 0)
+        if (hp <= 0 && isPlayer)
         {
             Die();
         }

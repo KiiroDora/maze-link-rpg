@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Mono.Cecil;
 using UnityEngine;
 
 public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE};
@@ -302,6 +303,11 @@ public class BattleManager : MonoBehaviour
         }
 
         yield return new WaitForSeconds(0.5f); // animations and shit go here
+
+        if (target.hp <= 0 && !target.isPlayer)  // enemies die after pattern executes instead of the instance of damage being dealt
+        {
+            target.Die();
+        }
 
         if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)
         {

@@ -9,6 +9,8 @@ public class HUD_Manager : MonoBehaviour
     public EnemyHUD enemyHUDPrefab;
     public Transform enemyHUDContainer;
 
+    public static Camera mainCamera;
+
     private Dictionary<BaseBattleUnit, EnemyHUD> enemyHUDMap = new();
 
 
@@ -22,6 +24,8 @@ public class HUD_Manager : MonoBehaviour
         {
             instance = this;
         }
+
+        mainCamera = Camera.main;
     }
 
     public void InitializePlayer(BaseBattleUnit player)  // calls playerHUD's initialize method
