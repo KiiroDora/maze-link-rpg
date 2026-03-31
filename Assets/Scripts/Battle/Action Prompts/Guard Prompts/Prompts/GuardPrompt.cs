@@ -33,20 +33,26 @@ public class GuardPrompt : SkillPrompt, IPointerDownHandler
 
     public void OnPointerDown(PointerEventData eventData)  // when the circle is clicked on
     {
+        //TODO: finetune timing
         if (resolved)  // blocks double clicking
         {
             return; 
         }
         resolved = true;
 
-        if (timer < duration * 0.4f)  // perfect criteria
+        if (timer < duration * 0.3f)  // perfect criteria
         {
             callback?.Invoke(PromptHitType.PERFECT); 
         }
 
-        else
+        else if (timer < duration * 0.6f)
         {
             callback?.Invoke(PromptHitType.GOOD);
+        }
+
+        else
+        {
+            callback?.Invoke(PromptHitType.MISS);
         }
 
         Destroy(gameObject);

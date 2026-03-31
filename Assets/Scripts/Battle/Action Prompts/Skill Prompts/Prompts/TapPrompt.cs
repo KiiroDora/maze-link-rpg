@@ -61,19 +61,16 @@ public class TapPrompt : SkillPrompt
         if (delta < 0.1f)  // ideal click timing
         {
             callback(PromptHitType.PERFECT); 
-            Debug.Log("PERFECT");
         }
 
         else if (delta < 0.35f)  // a bit slower
         {
             callback(PromptHitType.GOOD);
-            Debug.Log("GOOD");
         }
 
         else  // missed timing
         {
             callback(PromptHitType.MISS);
-            Debug.Log("MISS");
         }
 
         Destroy(gameObject);  // once the hit type is decided, we don't need this object anymore so they are destroyed

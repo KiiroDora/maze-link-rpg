@@ -18,8 +18,8 @@ public class SkillData : ScriptableObject
 
 public enum SkillTargetType
 {
-    SINGLE_ENEMY,
-    ALL_ENEMIES,
+    SINGLE_TARGET,
+    ALL_TARGETS,
     SELF
 }
 

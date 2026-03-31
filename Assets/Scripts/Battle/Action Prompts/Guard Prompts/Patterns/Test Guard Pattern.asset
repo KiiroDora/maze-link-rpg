@@ -15,10 +15,18 @@ MonoBehaviour:
   nodes:
   - position: {x: 0, y: -400}
     spawnTime: 1
-    interactionTime: 1
+    duration: 0.5
+    basePower: 1
   - position: {x: 0, y: -400}
     spawnTime: 2
-    interactionTime: 1
+    duration: 0.5
+    basePower: 1
   - position: {x: 0, y: -400}
     spawnTime: 3
-    interactionTime: 1
+    duration: 0.5
+    basePower: 1
+  currentNode:
+    position: {x: 0, y: -400}
+    spawnTime: 3
+    duration: 0.5
+    basePower: 4

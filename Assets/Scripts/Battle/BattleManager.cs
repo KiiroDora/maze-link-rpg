@@ -147,24 +147,47 @@ public class BattleManager : MonoBehaviour
         {
             EnemyTurnLogic action = queuedActions[i];
 
-            GuardResult guardResult = null;
             bool guardFinished = false;  // failsafe bool
 
             if (action.guardPattern == null)  // failsafe for empty guard pattern
             {
-                guardResult = new GuardResult();
                 guardFinished = true;
             }
             else
             {
-                // play the guard pattern and assign result in guardResult once it's finished
                 yield return StartCoroutine( 
-                    GuardPromptManager.instance.PlayPattern(
+                    GuardPromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
                         action.guardPattern,
-                        (result) =>
+                        (hit) =>
                         {
-                            guardResult = result;
-                            guardFinished = true;
+                            if (hit == SkillPrompt.PromptHitType.PERFECT)  // if node is a perfect, skip the rest
+                            {
+                                Debug.Log("PERFECT");
+                                return; 
+                            }
+
+                            float performanceMultiplier = GetHitMultiplier(hit, isEnemy: true);
+                            Debug.Log("performance multiplier: " + performanceMultiplier );
+
+                            switch (action.skillData.skillType)
+                            {
+                                case SkillType.DAMAGE:
+                                    int baseDamageMultiplier = action.attacker.CalculateDamageMultiplier(action.target);
+                                    int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
+                                    Debug.Log("final damage: " + finalDamage );
+                                    action.target.TakeDamage(finalDamage);
+                                    break;
+
+                                case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                    int healAmount = Mathf.RoundToInt(action.attacker.intel * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
+                                    action.target.hp = Mathf.Min(action.target.hp + healAmount, action.target.maxhp);
+                                    action.target.OnHPChanged?.Invoke();
+                                    break;
+                            }
+                        },
+                        () =>
+                        {
+                            guardFinished = true;  // mark pattern as finished
                         }
                     )
                 );
@@ -174,8 +197,6 @@ public class BattleManager : MonoBehaviour
             {
                 yield return null;
             }
-
-            yield return StartCoroutine(ExecuteEnemyTurn(action.attacker, action, guardResult));  // execute the turn
         }
 
         if (battleState == BattleState.ENEMY) 
@@ -235,16 +256,37 @@ public class BattleManager : MonoBehaviour
         StartCoroutine(ExecuteSkill(target, basicAttackSkill));
     }
 
-    float GetHitMultiplier(SkillPrompt.PromptHitType hit)  // returns multiplier depending on performance
+    float GetHitMultiplier(SkillPrompt.PromptHitType hit, bool isEnemy)  // returns attack or guard multiplier depending on performance
     {
         switch (hit)
         {
             case SkillPrompt.PromptHitType.PERFECT:
-                return 1.5f;
+                if (!isEnemy)
+                {
+                    return 1.5f;
+                } 
+                else
+                {
+                    return 0;
+                }
             case SkillPrompt.PromptHitType.GOOD:
-                return 1f;
+                if (!isEnemy)
+                {
+                    return 1f;
+                } 
+                else
+                {
+                    return 0.5f;
+                }
             default:
-                return 0f;
+                if (!isEnemy)
+                {
+                    return 0f;
+                } 
+                else
+                {
+                    return 1f;
+                }
         }
     }
 
@@ -268,10 +310,11 @@ public class BattleManager : MonoBehaviour
                 {
                     if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
                     {
+                        Debug.Log("MISS!");
                         return; 
                     }
 
-                    float performanceMultiplier = GetHitMultiplier(hit);
+                    float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
                     Debug.Log("performance multiplier: " + performanceMultiplier );
 
                     switch (skill.skillType)
@@ -360,28 +403,6 @@ public class BattleManager : MonoBehaviour
         {
             ChangeState(BattleState.WIN);  // if roster is empty trigger WinBattle via ChangeState
         }
-    }
-
-    public IEnumerator ExecuteEnemyTurn(BaseBattleUnit enemy, EnemyTurnLogic turnLogic, GuardResult guardResult)
-    {
-        float damageMultiplier = guardResult.GetDamageMultiplier();  // get the multiplier from the guard prompt result
-
-        switch (turnLogic.actionType)
-        {
-            case EnemyActionType.BASIC_ATTACK:  // if the actionType is basic attack, do the damage calc and deal the damage
-                BattleMessage.instance.Show(enemy.unitName + " attacks " + turnLogic.target.unitName + "!");  // attack message
-
-                int damage = enemy.CalculateDamageMultiplier(turnLogic.target);
-                int finalDamage = Mathf.RoundToInt(damage * damageMultiplier);
-
-                turnLogic.target.TakeDamage(finalDamage);
-                break;
-
-            case EnemyActionType.SKILL:  // TODO: add skills
-                break;
-        }
-
-        yield return new WaitForSeconds(0.4f); 
     }
     #endregion
 }

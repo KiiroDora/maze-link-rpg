@@ -7,9 +7,8 @@ public class GuardPromptManager : MonoBehaviour
     public GuardPrompt guardPrefab;
     public RectTransform container;
 
-    GuardResult result;
-
     public static GuardPromptManager instance;
+
 
     void Awake()
     {
@@ -19,55 +18,48 @@ public class GuardPromptManager : MonoBehaviour
             instance = this;
     }
 
-    public IEnumerator PlayPattern(GuardPromptData pattern, System.Action<GuardResult> onComplete)
+    public IEnumerator PlayPattern(GuardPromptData pattern, System.Action<SkillPrompt.PromptHitType> onNodeResolved, System.Action onComplete)
     {
-        result = new GuardResult();
+        if (pattern.nodes.Count == 0)  // safeguard for empty patterns
+        {
+            onComplete?.Invoke();
+            yield break;
+        }
 
-        float startTime = Time.time;
+        float startTime = Time.time;  // record the time of the pattern starting
 
         foreach (var node in pattern.nodes)
         {
-            float wait = startTime + node.spawnTime - Time.time;
+            pattern.currentNode = node;
+            float waitTime = startTime + node.spawnTime - Time.time;  // calculate the time needed to resolve the node
 
-            if (wait > 0)
-                yield return new WaitForSeconds(wait);
+            if (waitTime > 0) 
+            {
+                yield return new WaitForSeconds(waitTime); 
+            }
 
-            SpawnPrompt(node);
+            SpawnPrompt(node, onNodeResolved);
         }
 
-        GuardNode last = pattern.nodes[pattern.nodes.Count - 1];
+        GuardNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
+        float patternEndTime = startTime + lastNode.spawnTime + lastNode.duration;  // the pattern ends after the last node resolves
+        float remainingTime = patternEndTime - Time.time;
 
-        yield return new WaitForSeconds(last.spawnTime + last.interactionTime);
+        if (remainingTime > 0)  // wait for pattern to end if there's still time left
+        {
+            yield return new WaitForSeconds(remainingTime);
+        }
 
-        onComplete?.Invoke(result);
+        onComplete?.Invoke();
     }
 
-    void SpawnPrompt(GuardNode node)
+    void SpawnPrompt(GuardNode node, System.Action<SkillPrompt.PromptHitType> onNodeResolved)
     {
-        Debug.Log("Spawning guard prompt");
         GuardPrompt prompt = Instantiate(guardPrefab, container);
 
         RectTransform rect = prompt.GetComponent<RectTransform>();
         rect.anchoredPosition = node.position;
 
-        prompt.Initialize(node.interactionTime, RegisterHit);
-    }
-
-    void RegisterHit(SkillPrompt.PromptHitType hit)
-    {
-        switch (hit)
-        {
-            case SkillPrompt.PromptHitType.PERFECT:
-                result.perfect++;
-                break;
-
-            case SkillPrompt.PromptHitType.GOOD:
-                result.good++;
-                break;
-
-            case SkillPrompt.PromptHitType.MISS:
-                result.miss++;
-                break;
-        }
+        prompt.Initialize(node.duration, onNodeResolved);
     }
 }

@@ -17,7 +17,7 @@ public class BaseBattleUnit
     public bool isPlayer;  // whether the unit is Player or Enemy
     private GameObject gameObjectInstance;  // gameObject of enemies
 
-    public List<GuardPromptData> guardPatterns;  // list of guard patterns this enemy can use
+    public List<EnemySkillData> enemySkills;  // list of skills this enemy can use
 
 
     public void SetGameObject(GameObject gameObject)
@@ -66,26 +66,26 @@ public class BaseBattleUnit
         }
     }
 
-    GuardPromptData ChooseGuardPattern()  // randomly chooses a pattern for now
+    EnemySkillData ChooseEnemySkill()  // randomly chooses a pattern for now
     {
-        if (guardPatterns == null || guardPatterns.Count == 0)  // safeguard
+        if (enemySkills == null || enemySkills.Count == 0)  // safeguard
         {
             return null; 
         }
 
-        int index = Random.Range(0, guardPatterns.Count);
-        return guardPatterns[index];
+        int index = Random.Range(0, enemySkills.Count);
+        return enemySkills[index];
     }
 
     public EnemyTurnLogic DecideEnemyAction(BaseBattleUnit player)
     {
-        GuardPromptData pattern = ChooseGuardPattern();
+        EnemySkillData skill = ChooseEnemySkill();
 
         return new EnemyTurnLogic(
-            EnemyActionType.BASIC_ATTACK,  // all enemies do basic attack on player for now
+            skill,  // all enemies do basic attack on player for now
             this,
             player,
-            pattern
+            skill.pattern
         );
  
         // TODO: add new enemy action types
@@ -113,7 +113,7 @@ public class BaseBattleUnit
         else if (data is BaseEnemyUnit enemy)  // if the BaseUnit is EnemyUnit
         {
             isPlayer = false;
-            guardPatterns = enemy.guardPatterns;
+            enemySkills = enemy.enemySkills;
         }
     }
 }
