@@ -46,8 +46,6 @@ public class BaseBattleUnit
     public int CalculateDamageMultiplier(BaseBattleUnit target)
     {
         int damageMultiplier = Mathf.Max(0, str / target.con);  // derive multiplier from attack / defense
-        Debug.Log("base dmg multiplier: " + damageMultiplier);
-
         return damageMultiplier;
     }
 

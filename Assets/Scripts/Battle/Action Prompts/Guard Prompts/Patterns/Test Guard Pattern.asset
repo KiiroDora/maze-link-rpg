@@ -13,20 +13,16 @@ MonoBehaviour:
   m_Name: Test Guard Pattern
   m_EditorClassIdentifier: Assembly-CSharp::GuardPromptData
   nodes:
-  - position: {x: 0, y: -400}
-    spawnTime: 1
-    duration: 0.5
+  - spawnTime: 1
+    duration: 2
     basePower: 1
-  - position: {x: 0, y: -400}
-    spawnTime: 2
-    duration: 0.5
+  - spawnTime: 2
+    duration: 2
     basePower: 1
-  - position: {x: 0, y: -400}
-    spawnTime: 3
-    duration: 0.5
+  - spawnTime: 3
+    duration: 2
     basePower: 1
   currentNode:
-    position: {x: 0, y: -400}
-    spawnTime: 3
-    duration: 0.5
-    basePower: 4
+    spawnTime: 1.5
+    duration: 1
+    basePower: 1

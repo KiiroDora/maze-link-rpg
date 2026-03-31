@@ -2,16 +2,44 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using System;
 
-public class GuardPrompt : SkillPrompt, IPointerDownHandler
+public class GuardPrompt : SkillPrompt
 {
-    bool resolved;  // bool to prevent double clicking
+    public Action<PromptHitType> callback;
+    public bool resolved;
 
-    Action<PromptHitType> callback;
+    public RectTransform rect;
+    float hitTime;
 
-    public void Initialize(float time, Action<PromptHitType> onHit)
+    public Vector2 spawnPosition; 
+    public Vector2 targetPosition;  // target circle position
+
+
+    public void Initialize(Vector2 startPos, Vector2 targetPos, float time, Action<PromptHitType> onHit)
     {
+        rect = GetComponent<RectTransform>();
+
+        spawnPosition = startPos;
+        targetPosition = targetPos;
+
+        rect.anchoredPosition = spawnPosition;  // initialize prompt circle position
+
         duration = time;
         callback = onHit;
+
+        timer = 0f;
+        resolved = false;
+
+        hitTime = duration * 0.75f;
+    }
+
+    public float GetDeltaToHit()
+    {
+        return Mathf.Abs(timer - hitTime);
+    }
+
+    public bool IsWithinInputWindow(float windowMultiplier)
+    {
+        return GetDeltaToHit() <= duration * windowMultiplier;
     }
 
     void Update()
@@ -23,38 +51,30 @@ public class GuardPrompt : SkillPrompt, IPointerDownHandler
 
         timer += Time.deltaTime;  // increment time for timer
 
-        if (timer >= duration)  // if timer expires, it's a miss
+        // lerp the prompt circle position to target circle
+        float totalTravelTime = duration * 1.5f;  // passes through target
+
+        float t = Mathf.Clamp01(timer / totalTravelTime);
+
+        Vector2 endPosition = targetPosition + (targetPosition - spawnPosition);  // past the target, mirror the end position 
+
+        rect.anchoredPosition = Vector2.Lerp(spawnPosition, endPosition, t);
+
+        if (timer >= duration * 1.5f)  // if timer expires and circle is out of screen, it's a miss
         {
-            resolved = true;
-            callback?.Invoke(PromptHitType.MISS);
-            Destroy(gameObject);
+            Resolve(PromptHitType.MISS);
         }
     }
 
-    public void OnPointerDown(PointerEventData eventData)  // when the circle is clicked on
+    public void Resolve(PromptHitType hit)
     {
-        //TODO: finetune timing
-        if (resolved)  // blocks double clicking
+        if (resolved) 
         {
-            return; 
+            return;
         }
+
         resolved = true;
-
-        if (timer < duration * 0.3f)  // perfect criteria
-        {
-            callback?.Invoke(PromptHitType.PERFECT); 
-        }
-
-        else if (timer < duration * 0.6f)
-        {
-            callback?.Invoke(PromptHitType.GOOD);
-        }
-
-        else
-        {
-            callback?.Invoke(PromptHitType.MISS);
-        }
-
+        callback?.Invoke(hit);
         Destroy(gameObject);
     }
 }

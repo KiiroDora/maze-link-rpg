@@ -167,14 +167,12 @@ public class BattleManager : MonoBehaviour
                             }
 
                             float performanceMultiplier = GetHitMultiplier(hit, isEnemy: true);
-                            Debug.Log("performance multiplier: " + performanceMultiplier );
 
                             switch (action.skillData.skillType)
                             {
                                 case SkillType.DAMAGE:
                                     int baseDamageMultiplier = action.attacker.CalculateDamageMultiplier(action.target);
                                     int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
-                                    Debug.Log("final damage: " + finalDamage );
                                     action.target.TakeDamage(finalDamage);
                                     break;
 
@@ -315,14 +313,12 @@ public class BattleManager : MonoBehaviour
                     }
 
                     float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
-                    Debug.Log("performance multiplier: " + performanceMultiplier );
 
                     switch (skill.skillType)
                     {
                         case SkillType.DAMAGE:
                             int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(target);
                             int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
-                            Debug.Log("final damage: " + finalDamage );
                             target.TakeDamage(finalDamage);
                             break;
 

@@ -11,7 +11,6 @@ public class GuardPromptData : ScriptableObject  // same structure as skill prom
 [System.Serializable]
 public class GuardNode
 {
-    public Vector2 position;
     public float spawnTime;
     public float duration = 0.5f;  // the time window for interaction
 
