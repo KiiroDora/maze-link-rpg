@@ -24,7 +24,7 @@ public class BattleManager : MonoBehaviour
 
     // MISC
     public Transform enemyInstantiateParent;  // parent object for all instantiated enemies, just for organization purposes
-    public SkillData basicAttackSkill;  // prompt data for basic attack (temporary)
+    SkillData selectedSkill;  // current selected skill when on the skill menu
 
     // singleton instance
     public static BattleManager instance;
@@ -112,12 +112,14 @@ public class BattleManager : MonoBehaviour
     public IEnumerator StartPlayerTurn()
     {
         playerPhaseState = PlayerPhaseState.COMMAND;
-        // TODO: HUD_Manager -> Show player command menu
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(true);
         yield return null;
     }
 
     public IEnumerator StartEnemyTurn()
     {
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
+
         // create a list of enemy actions
         List<EnemyTurnLogic> queuedActions = new List<EnemyTurnLogic>();
 
@@ -251,7 +253,7 @@ public class BattleManager : MonoBehaviour
     {
         Debug.Log("Selected " + target);
         playerPhaseState = PlayerPhaseState.WAITING;
-        StartCoroutine(ExecuteSkill(target, basicAttackSkill));
+        StartCoroutine(ExecuteSkill(target, selectedSkill));
     }
 
     float GetHitMultiplier(SkillPrompt.PromptHitType hit, bool isEnemy)  // returns attack or guard multiplier depending on performance
@@ -297,7 +299,23 @@ public class BattleManager : MonoBehaviour
             yield break; 
         }
 
-        BattleMessage.instance.Show(playerUnit.unitName + " used " + basicAttackSkill.skillName + "!");  // attack message
+        List<BaseBattleUnit> targets = new List<BaseBattleUnit>();  // set targets
+        switch (skill.targetType)
+        {
+            case SkillTargetType.SINGLE_TARGET:
+                targets.Add(target);
+                break;
+
+            case SkillTargetType.ALL_TARGETS:
+                targets.AddRange(enemyUnits);
+                break;
+
+            case SkillTargetType.SELF:
+                targets.Add(playerUnit);
+                break;
+        }
+
+        BattleMessage.instance.Show(playerUnit.unitName + " used " + skill.skillName + "!");  // attack message
 
         bool patternFinished = false;
 
@@ -314,19 +332,25 @@ public class BattleManager : MonoBehaviour
 
                     float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
 
-                    switch (skill.skillType)
+                    foreach (var t in targets)  // execute effects on each target
                     {
-                        case SkillType.DAMAGE:
-                            int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(target);
-                            int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
-                            target.TakeDamage(finalDamage);
-                            break;
+                        if (t == null) 
+                        {
+                            continue;
+                        }
+                        switch (skill.skillType)
+                        {
+                            case SkillType.DAMAGE:
+                                int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
+                                int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                t.TakeDamage(finalDamage);
+                                break;
 
-                        case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
-                            int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
-                            target.hp = Mathf.Min(target.hp + healAmount, target.maxhp);
-                            target.OnHPChanged?.Invoke();
-                            break;
+                            case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                t.HealDamage(healAmount);
+                                break;
+                        }
                     }
                 },
                 () =>
@@ -343,9 +367,12 @@ public class BattleManager : MonoBehaviour
 
         yield return new WaitForSeconds(0.5f); // animations and shit go here
 
-        if (target.hp <= 0 && !target.isPlayer)  // enemies die after pattern executes instead of the instance of damage being dealt
+        foreach (var t in targets) // enemies die after pattern executes instead of the instance of damage being dealt
         {
-            target.Die();
+            if (t.hp <= 0 && !t.isPlayer)
+            {
+                t.Die();
+            }
         }
 
         if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)
@@ -356,7 +383,42 @@ public class BattleManager : MonoBehaviour
         ChangeState(BattleState.ENEMY);  // otherwise change to enemy turn
     }
 
-    public IEnumerator PlayerAttack()
+    public void OnSkillSelected(SkillData skill)
+    {
+        if (battleState != BattleState.PLAYER)  // failsafe
+        {
+            return; 
+        }
+
+        if (playerUnit.sp < skill.spCost)
+        {
+            Debug.Log("Not enough sp!");
+            return;
+        }
+
+        selectedSkill = skill;
+        playerUnit.ConsumeSP(skill.spCost);
+
+        playerPhaseState = PlayerPhaseState.WAITING;
+        SkillUIManager.instance.Hide();
+
+        switch (skill.targetType)
+        {
+            case SkillTargetType.SINGLE_TARGET:
+                playerPhaseState = PlayerPhaseState.TARGET;
+                break;
+
+            case SkillTargetType.ALL_TARGETS:
+                StartCoroutine(ExecuteSkill(null, skill));
+                break;
+
+            case SkillTargetType.SELF:
+                StartCoroutine(ExecuteSkill(playerUnit, skill));
+                break;
+        }
+    }
+
+    public IEnumerator PlayerAttack()  // TODO: remove this and attack command in general
     {
         Debug.Log("ATTACK");
         playerActionType = PlayerActionType.ATTACK;
@@ -368,8 +430,10 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator PlayerSkill()
     {
-        Debug.Log("SKILL");
         playerActionType = PlayerActionType.SKILL;
+
+        SkillUIManager.instance.ShowSkills(playerUnit.equippedSkills);
+
         yield return null;
     }
 

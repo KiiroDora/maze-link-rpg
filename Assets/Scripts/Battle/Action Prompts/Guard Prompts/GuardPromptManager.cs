@@ -71,6 +71,7 @@ public class GuardPromptManager : MonoBehaviour
         if (closestDelta < perfectWindow)
         {
             Debug.Log("PERFECT");
+            BattleManager.instance.playerUnit.GainSP(1);
             closestCircle.Resolve(SkillPrompt.PromptHitType.PERFECT);
         }
         else if (closestDelta < goodWindow)

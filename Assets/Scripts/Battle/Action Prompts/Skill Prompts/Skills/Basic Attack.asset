@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Basic Attack
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillName: Basic Attack
-  spCost: 0
-  basePower: 1
+  spCost: 1
   requiresPrompt: 1
   promptPattern: {fileID: 11400000, guid: cd9d21599907c04489119db51faacd75, type: 2}
   skillType: 0

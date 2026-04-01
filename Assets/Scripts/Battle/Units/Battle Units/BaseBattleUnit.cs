@@ -18,6 +18,8 @@ public class BaseBattleUnit
     private GameObject gameObjectInstance;  // gameObject of enemies
 
     public List<EnemySkillData> enemySkills;  // list of skills this enemy can use
+    public List<SkillData> knownSkills;
+    public List<SkillData> equippedSkills;
 
 
     public void SetGameObject(GameObject gameObject)
@@ -33,7 +35,7 @@ public class BaseBattleUnit
     public void TakeDamage(int damage)  // Take damage, if hp drops down to 0 trigger death
     {
         hp -= Mathf.Max(0, damage);
-        hp = Mathf.Max(0, hp);  // clamp the hp value to prevent negative hp
+        hp = Mathf.Max(0, hp);  // limit the hp value to prevent negative hp
 
         OnHPChanged?.Invoke();  // invoke the event when hp changes
 
@@ -41,6 +43,30 @@ public class BaseBattleUnit
         {
             Die();
         }
+    }
+
+    public void HealDamage(int amount)  // Take damage, if hp drops down to 0 trigger death
+    {
+        hp += Mathf.Max(0, amount);
+        hp = Mathf.Min(hp, maxhp); 
+
+        OnHPChanged?.Invoke();  // invoke the event when hp changes
+    }
+
+    public void ConsumeSP(int amount)
+    {
+        sp -= amount;
+        sp = Mathf.Max(0, sp);
+
+        OnSPChanged?.Invoke();  // invoke the event when sp changes
+    }
+
+    public void GainSP(int amount)
+    {
+        sp += amount;
+        sp = Mathf.Min(sp, maxsp);
+
+        OnSPChanged?.Invoke(); 
     }
 
     public int CalculateDamageMultiplier(BaseBattleUnit target)
@@ -107,6 +133,9 @@ public class BaseBattleUnit
             isPlayer = true;
             maxsp = player.maxsp;
             sp = player.maxsp;
+
+            knownSkills = player.knownSkills;
+            equippedSkills = player.equippedSkills;
         }
         else if (data is BaseEnemyUnit enemy)  // if the BaseUnit is EnemyUnit
         {
