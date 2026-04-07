@@ -19,4 +19,10 @@ public class SkillButtonUI : MonoBehaviour
             button.interactable = false;
         }
     }
+
+    public void InitializeLinked(SkillData skill)
+    {
+        skillNameText.text = skill.skillName;
+        spCostText.text = skill.spCost + " SP";
+    }
 }

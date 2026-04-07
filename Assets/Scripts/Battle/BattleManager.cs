@@ -22,9 +22,15 @@ public class BattleManager : MonoBehaviour
     public PlayerActionType playerActionType;
     public PlayerPhaseState playerPhaseState;
 
+    // Skill related
+    public List<QueuedSkill> linkedSkills = new List<QueuedSkill>();  // list of skills chosen for execution and their targets
+    QueuedSkill currentQueuedSkill;  // current queued skill when executing skills
+    public static int maxLinkedSkills = 3;
+    public static int spAtSkillSelect = 0;
+
     // MISC
     public Transform enemyInstantiateParent;  // parent object for all instantiated enemies, just for organization purposes
-    SkillData selectedSkill;  // current selected skill when on the skill menu
+    public bool isSelectingTarget;
 
     // singleton instance
     public static BattleManager instance;
@@ -220,40 +226,107 @@ public class BattleManager : MonoBehaviour
 
 
     #region PLAYER ACTIONS
-    public void OnPlayerAttack()
-    {
-        // ensurance that player can't act on enemy turn or when selecting a target
-        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND)  
-        return;
-        StartCoroutine(PlayerAttack());
-    }
 
     public void OnPlayerSkill()
     {
-        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND) 
-        return;
+        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND)
+        {
+            return;
+        }
+
+        spAtSkillSelect = playerUnit.sp;
         StartCoroutine(PlayerSkill());
     }
 
     public void OnPlayerItem()
     {
         if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND) 
-        return;
+        {
+            return;
+        }
+
         StartCoroutine(PlayerItem());
+    }
+
+    public IEnumerator PlayerAttack()  // TODO: remove this and attack command in general
+    {
+        Debug.Log("ATTACK");
+        playerActionType = PlayerActionType.ATTACK;
+
+        isSelectingTarget = true;
+        playerPhaseState = PlayerPhaseState.TARGET;
+
+        yield return null;
+        // TODO: Camera zoom out and show enemies
+    }
+
+    public IEnumerator PlayerSkill()
+    {
+        playerActionType = PlayerActionType.SKILL;
+
+        SkillUIManager.instance.ShowSkills(playerUnit.equippedSkills);
+
+        yield return null;
+    }
+
+    public IEnumerator PlayerItem()
+    {
+        Debug.Log("ITEM");
+        playerActionType = PlayerActionType.ITEM;
+        yield return null;
+    }
+
+    public IEnumerator PlayerRun()
+    {
+        Debug.Log("RUN");
+        playerActionType = PlayerActionType.RUN;
+        yield return null;
     }
 
     public void OnPlayerRun()
     {
         if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND) 
-        return;
+        {
+            return;
+        }
+
         StartCoroutine(PlayerRun());
     }
 
     public void OnTargetSelected(BaseBattleUnit target)
     {
-        Debug.Log("Selected " + target);
-        playerPhaseState = PlayerPhaseState.WAITING;
-        StartCoroutine(ExecuteSkill(target, selectedSkill));
+        if (playerPhaseState != PlayerPhaseState.TARGET)  // only runs on target phase
+        {
+            return; 
+        }
+
+        if (!isSelectingTarget)  // prevent double clicking
+        {
+            return;
+        }
+        isSelectingTarget = false;
+
+        if (currentQueuedSkill != null)
+        {
+            currentQueuedSkill.target = target;
+        }
+
+        SkillUIManager.instance.Show();
+        playerPhaseState = PlayerPhaseState.COMMAND;  // return to skill selection
+    }
+    #endregion
+
+    #region SKILLS
+    public class QueuedSkill  // class that holds a skill and its target
+    {
+        public SkillData skill;
+        public BaseBattleUnit target;
+
+        public QueuedSkill(SkillData skill)
+        {
+            this.skill = skill;
+            target = null;
+        }
     }
 
     float GetHitMultiplier(SkillPrompt.PromptHitType hit, bool isEnemy)  // returns attack or guard multiplier depending on performance
@@ -287,6 +360,57 @@ public class BattleManager : MonoBehaviour
                 {
                     return 1f;
                 }
+        }
+    }
+
+    public void ExecuteLinkedSkills()
+    {
+        if (linkedSkills.Count == 0) 
+        {
+            return; 
+        }
+
+        foreach (var queued in linkedSkills)  // check if all single target skills have targets
+        {
+            if (queued.skill.targetType == SkillTargetType.SINGLE_TARGET && queued.target == null)
+            {
+                Debug.Log(queued.skill.name + " is missing target");
+                return;
+            }
+        }
+
+        SkillUIManager.instance.Hide();
+
+        StartCoroutine(ExecuteSkillSequence());  // the actual coroutine that manages the execution
+    }
+
+    IEnumerator ExecuteSkillSequence()
+    {
+        playerPhaseState = PlayerPhaseState.WAITING;
+
+        foreach (var queued in linkedSkills)
+        {
+            SkillData skill = queued.skill;
+
+            if (skill.targetType == SkillTargetType.SINGLE_TARGET)
+            {
+                yield return StartCoroutine(ExecuteSkill(queued.target, skill));
+            }
+            else if (skill.targetType == SkillTargetType.ALL_TARGETS)
+            {
+                yield return StartCoroutine(ExecuteSkill(null, skill));
+            }
+            else if (skill.targetType == SkillTargetType.SELF)
+            {
+                yield return StartCoroutine(ExecuteSkill(playerUnit, skill));
+            }
+        }
+
+        linkedSkills.Clear();
+
+        if (battleState == BattleState.PLAYER)  // when the list ends, skip to enemy turn
+        {
+            ChangeState(BattleState.ENEMY);
         }
     }
 
@@ -380,7 +504,7 @@ public class BattleManager : MonoBehaviour
             yield break;
         }
 
-        ChangeState(BattleState.ENEMY);  // otherwise change to enemy turn
+        playerPhaseState = PlayerPhaseState.WAITING;  // otherwise return to waiting for next skill or turn end
     }
 
     public void OnSkillSelected(SkillData skill)
@@ -390,68 +514,35 @@ public class BattleManager : MonoBehaviour
             return; 
         }
 
-        if (playerUnit.sp < skill.spCost)
+        if (linkedSkills.Count >= maxLinkedSkills)
         {
-            Debug.Log("Not enough sp!");
+            Debug.Log("Max linked skill limit reached");
             return;
         }
 
-        selectedSkill = skill;
-        playerUnit.ConsumeSP(skill.spCost);
-
-        playerPhaseState = PlayerPhaseState.WAITING;
-        SkillUIManager.instance.Hide();
-
-        switch (skill.targetType)
+        if (playerUnit.sp < skill.spCost)
         {
-            case SkillTargetType.SINGLE_TARGET:
-                playerPhaseState = PlayerPhaseState.TARGET;
-                break;
+            Debug.Log("Not enough SP!");
+            return;
+        }
 
-            case SkillTargetType.ALL_TARGETS:
-                StartCoroutine(ExecuteSkill(null, skill));
-                break;
+        QueuedSkill queued = new QueuedSkill(skill);  // create new skill-target data
+        linkedSkills.Add(queued);
 
-            case SkillTargetType.SELF:
-                StartCoroutine(ExecuteSkill(playerUnit, skill));
-                break;
+        SkillUIManager.instance.OnSkillAdded(skill);
+
+        if (skill.targetType == SkillTargetType.SINGLE_TARGET)  // target immediately for single targetting skills
+        {
+            currentQueuedSkill = queued;
+
+            isSelectingTarget = true;
+            playerPhaseState = PlayerPhaseState.TARGET;
+
+            SkillUIManager.instance.Hide();
+            BattleMessage.instance.Show("Select a target.");
         }
     }
-
-    public IEnumerator PlayerAttack()  // TODO: remove this and attack command in general
-    {
-        Debug.Log("ATTACK");
-        playerActionType = PlayerActionType.ATTACK;
-        playerPhaseState = PlayerPhaseState.TARGET;
-
-        yield return null;
-        // TODO: Camera zoom out and show enemies
-    }
-
-    public IEnumerator PlayerSkill()
-    {
-        playerActionType = PlayerActionType.SKILL;
-
-        SkillUIManager.instance.ShowSkills(playerUnit.equippedSkills);
-
-        yield return null;
-    }
-
-    public IEnumerator PlayerItem()
-    {
-        Debug.Log("ITEM");
-        playerActionType = PlayerActionType.ITEM;
-        yield return null;
-    }
-
-    public IEnumerator PlayerRun()
-    {
-        Debug.Log("RUN");
-        playerActionType = PlayerActionType.RUN;
-        yield return null;
-    }
     #endregion
-
 
     #region ENEMY ACTIONS
     public void NotifyEnemyDefeated(BaseBattleUnit enemy)
