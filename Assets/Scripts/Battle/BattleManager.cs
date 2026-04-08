@@ -1,8 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using Mono.Cecil;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE};
+public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, ESCAPE};
 public enum PlayerActionType {ATTACK, SKILL, ITEM, RUN};
 public enum PlayerPhaseState {COMMAND, TARGET, WAITING};
 
@@ -21,17 +23,19 @@ public class BattleManager : MonoBehaviour
     public PlayerActionType playerActionType;
     public PlayerPhaseState playerPhaseState;
 
+    // Skill related
+    public List<QueuedSkill> linkedSkills = new List<QueuedSkill>();  // list of skills chosen for execution and their targets
+    QueuedSkill currentQueuedSkill;  // current queued skill when executing skills
+    public static int maxLinkedSkills = 3;
+    public static int spAtSkillSelect = 0;
+
     // MISC
     public Transform enemyInstantiateParent;  // parent object for all instantiated enemies, just for organization purposes
+    public bool isSelectingTarget;
 
     // singleton instance
     public static BattleManager instance;
 
-    // #2 -> Action Commands
-    // #3 -> Skills 
-    // #4 -> Items 
-    // #5 -> Make Test Dungeon
-    // #6 -> Run and battle/overworld transition
 
     void Awake()
     {
@@ -43,6 +47,8 @@ public class BattleManager : MonoBehaviour
         {
             instance = this;
         }
+
+        GameManager.instance.UnlockCursor();
 
         enemyInstantiateParent = GameObject.Find("Enemies").transform;
     }
@@ -82,6 +88,10 @@ public class BattleManager : MonoBehaviour
     // TODO: waitforseconds on all IEnumerators
     public IEnumerator InitializeBattle()
     {
+        // get current player and encounter data
+        playerData = GameManager.instance.playerData;
+        encounterData = GameManager.instance.pendingEncounter;
+
         playerUnit = new BaseBattleUnit(playerData);  // set player unit 
         HUD_Manager.instance.InitializePlayer(playerUnit);  // set player HUD 
 
@@ -115,12 +125,17 @@ public class BattleManager : MonoBehaviour
     public IEnumerator StartPlayerTurn()
     {
         playerPhaseState = PlayerPhaseState.COMMAND;
-        // TODO: HUD_Manager -> Show player command menu
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(true);
         yield return null;
     }
 
     public IEnumerator StartEnemyTurn()
     {
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
+
+        // create a list of enemy actions
+        List<EnemyTurnLogic> queuedActions = new List<EnemyTurnLogic>();
+
         // create a copy of the list to prevent collection issues as enemies are removed off the list while iterating in the for loop
         List<BaseBattleUnit> enemyUnitsSnapshot = new List<BaseBattleUnit>(enemyUnits);  
 
@@ -139,120 +154,141 @@ public class BattleManager : MonoBehaviour
             }
 
             EnemyTurnLogic turnLogic = enemy.DecideEnemyAction(playerUnit);  // get turn logic from enemy battleunit
-
-            yield return new WaitForSeconds(0.5f);  // filler, animations will go here
             
-            if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
-            {
-                yield break;
-            }
-
-            yield return ExecuteEnemyTurn(enemy, turnLogic);  // execute the action in modular fashion!
-
-            if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
-            {
-                yield break;
-            }
-
-            yield return new WaitForSeconds(0.5f);
+            queuedActions.Add(turnLogic);  // add logic to queue list
         }
 
-        if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn
+        for (int i = 0; i < queuedActions.Count; i++)  // go through all queued actions
         {
-            yield break;
+            EnemyTurnLogic action = queuedActions[i];
+
+            bool guardFinished = false;  // failsafe bool
+
+            if (action.guardPattern == null)  // failsafe for empty guard pattern
+            {
+                guardFinished = true;
+            }
+            else
+            {
+                yield return StartCoroutine( 
+                    GuardPromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
+                        action.guardPattern,
+                        (hit) =>
+                        {
+                            if (hit == SkillPrompt.PromptHitType.PERFECT)  // if node is a perfect, skip the rest
+                            {
+                                Debug.Log("PERFECT");
+                                return; 
+                            }
+
+                            float performanceMultiplier = GetHitMultiplier(hit, isEnemy: true);
+
+                            switch (action.skillData.skillType)
+                            {
+                                case SkillType.DAMAGE:
+                                    int baseDamageMultiplier = action.attacker.CalculateDamageMultiplier(action.target);
+                                    int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
+                                    action.target.TakeDamage(finalDamage);
+                                    break;
+
+                                case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                    int healAmount = Mathf.RoundToInt(action.attacker.intel * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
+                                    action.target.hp = Mathf.Min(action.target.hp + healAmount, action.target.maxhp);
+                                    action.target.OnHPChanged?.Invoke();
+                                    break;
+                            }
+                        },
+                        () =>
+                        {
+                            guardFinished = true;  // mark pattern as finished
+                        }
+                    )
+                );
+            }
+
+            while (!guardFinished)  // block coroutine until guard pattern finishes
+            {
+                yield return null;
+            }
         }
 
-        ChangeState(BattleState.PLAYER);  // change to player turn
+        if (battleState == BattleState.ENEMY) 
+        {
+            ChangeState(BattleState.PLAYER);  // change to player turn if on enemy turn
+        }
     }
 
     public IEnumerator WinBattle()
     {
         BattleMessage.instance.Show("Victory!");
-        yield return null;
+        yield return new WaitForSeconds(1f);
+
+        ExitBattle();
+    }
+
+    public IEnumerator EscapeBattle()
+    {
+        BattleMessage.instance.Show("Ran away...");
+        yield return new WaitForSeconds(1f);
+        
+        ExitBattle();
     }
 
     public IEnumerator LoseBattle()
     {
         Debug.Log("GAMEOVER");  // placeholder
-        yield return null;
+        yield return new WaitForSeconds(1f);
+        
+        // TODO: make gameover menu and returning to overworld becomes an option and not mandatory. find way to redo battles 
+        ExitBattle();
+    }
+
+    void ExitBattle()
+    {
+        // reset stats and stuff
+        GameManager.instance.playerData.hp = playerUnit.hp;
+        GameManager.instance.playerData.sp = 0;
+        linkedSkills.Clear();
+        playerPhaseState = PlayerPhaseState.COMMAND;
+
+        // later this will transition scenes
+        Debug.Log("Exit battle");
+
+        ChangeState(BattleState.ESCAPE);
+        SceneManager.LoadScene(GameManager.instance.returnSceneName);
     }
     #endregion
 
 
     #region PLAYER ACTIONS
-    public void OnPlayerAttack()
-    {
-        // ensurance that player can't act on enemy turn or when selecting a target
-        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND)  
-        return;
-        StartCoroutine(PlayerAttack());
-    }
 
     public void OnPlayerSkill()
     {
-        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND) 
-        return;
+        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND)
+        {
+            return;
+        }
+
+        spAtSkillSelect = playerUnit.sp;
         StartCoroutine(PlayerSkill());
     }
 
     public void OnPlayerItem()
     {
         if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND) 
-        return;
+        {
+            return;
+        }
+
         StartCoroutine(PlayerItem());
     }
 
-    public void OnPlayerRun()
-    {
-        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND) 
-        return;
-        StartCoroutine(PlayerRun());
-    }
-
-    public void OnTargetSelected(BaseBattleUnit target)
-    {
-        Debug.Log("Selected " + target);
-        playerPhaseState = PlayerPhaseState.WAITING;
-        StartCoroutine(ExecutePlayerAction(target));
-    }
-
-
-    public IEnumerator ExecutePlayerAction(BaseBattleUnit target)
-    {
-        // TODO: make this modular for Skill and Item usage
-
-        yield return new WaitForSeconds(0.5f);
-
-        if (battleState != BattleState.PLAYER)  // failsafe to prevent state confusion
-        {
-            yield break; 
-        }
-
-        BattleMessage.instance.Show(playerUnit.unitName + " attacks " + target.unitName + "!");  // attack message
-
-        int damage = playerUnit.CalculateDamage(target);
-        target.TakeDamage(damage);
-
-        if (battleState != BattleState.PLAYER)  // failsafe to prevent state confusion
-        {
-            yield break; 
-        }
-
-        // TODO: HUD_Manager -> enemy hp update
-        yield return new WaitForSeconds(0.5f); // animations and shit go here
-
-        if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)
-        {
-            yield break;
-        }
-
-        ChangeState(BattleState.ENEMY);  // otherwise change to enemy turn
-    }
-
-    public IEnumerator PlayerAttack()
+    public IEnumerator PlayerAttack()  // TODO: remove this and attack command in general
     {
         Debug.Log("ATTACK");
         playerActionType = PlayerActionType.ATTACK;
+
+        isSelectingTarget = true;
         playerPhaseState = PlayerPhaseState.TARGET;
 
         yield return null;
@@ -261,8 +297,10 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator PlayerSkill()
     {
-        Debug.Log("SKILL");
         playerActionType = PlayerActionType.SKILL;
+
+        SkillUIManager.instance.ShowSkills(playerUnit.equippedSkills);
+
         yield return null;
     }
 
@@ -277,10 +315,271 @@ public class BattleManager : MonoBehaviour
     {
         Debug.Log("RUN");
         playerActionType = PlayerActionType.RUN;
-        yield return null;
+        yield return EscapeBattle();
+    }
+
+    public void OnPlayerRun()
+    {
+        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND) 
+        {
+            return;
+        }
+
+        playerPhaseState = PlayerPhaseState.WAITING;
+
+        StartCoroutine(PlayerRun());
+    }
+
+    public void OnTargetSelected(BaseBattleUnit target)
+    {
+        if (playerPhaseState != PlayerPhaseState.TARGET)  // only runs on target phase
+        {
+            return; 
+        }
+
+        if (!isSelectingTarget)  // prevent double clicking
+        {
+            return;
+        }
+        isSelectingTarget = false;
+
+        if (currentQueuedSkill != null)
+        {
+            currentQueuedSkill.target = target;
+        }
+
+        SkillUIManager.instance.Show();
+        playerPhaseState = PlayerPhaseState.COMMAND;  // return to skill selection
     }
     #endregion
 
+    #region SKILLS
+    public class QueuedSkill  // class that holds a skill and its target
+    {
+        public SkillData skill;
+        public BaseBattleUnit target;
+
+        public QueuedSkill(SkillData skill)
+        {
+            this.skill = skill;
+            target = null;
+        }
+    }
+
+    float GetHitMultiplier(SkillPrompt.PromptHitType hit, bool isEnemy)  // returns attack or guard multiplier depending on performance
+    {
+        switch (hit)
+        {
+            case SkillPrompt.PromptHitType.PERFECT:
+                if (!isEnemy)
+                {
+                    return 1.5f;
+                } 
+                else
+                {
+                    return 0;
+                }
+            case SkillPrompt.PromptHitType.GOOD:
+                if (!isEnemy)
+                {
+                    return 1f;
+                } 
+                else
+                {
+                    return 0.5f;
+                }
+            default:
+                if (!isEnemy)
+                {
+                    return 0f;
+                } 
+                else
+                {
+                    return 1f;
+                }
+        }
+    }
+
+    public void ExecuteLinkedSkills()
+    {
+        if (linkedSkills.Count == 0) 
+        {
+            return; 
+        }
+
+        foreach (var queued in linkedSkills)  // check if all single target skills have targets
+        {
+            if (queued.skill.targetType == SkillTargetType.SINGLE_TARGET && queued.target == null)
+            {
+                Debug.Log(queued.skill.name + " is missing target");
+                return;
+            }
+        }
+
+        SkillUIManager.instance.Hide();
+
+        StartCoroutine(ExecuteSkillSequence());  // the actual coroutine that manages the execution
+    }
+
+    IEnumerator ExecuteSkillSequence()
+    {
+        playerPhaseState = PlayerPhaseState.WAITING;
+
+        foreach (var queued in linkedSkills)
+        {
+            SkillData skill = queued.skill;
+
+            if (skill.targetType == SkillTargetType.SINGLE_TARGET)
+            {
+                yield return StartCoroutine(ExecuteSkill(queued.target, skill));
+            }
+            else if (skill.targetType == SkillTargetType.ALL_TARGETS)
+            {
+                yield return StartCoroutine(ExecuteSkill(null, skill));
+            }
+            else if (skill.targetType == SkillTargetType.SELF)
+            {
+                yield return StartCoroutine(ExecuteSkill(playerUnit, skill));
+            }
+        }
+
+        linkedSkills.Clear();
+
+        if (battleState == BattleState.PLAYER)  // when the list ends, skip to enemy turn
+        {
+            ChangeState(BattleState.ENEMY);
+        }
+    }
+
+    public IEnumerator ExecuteSkill(BaseBattleUnit target, SkillData skill)
+    {
+        yield return new WaitForSeconds(0.5f);
+
+        if (battleState != BattleState.PLAYER)  // failsafe to prevent state confusion
+        {
+            yield break; 
+        }
+
+        List<BaseBattleUnit> targets = new List<BaseBattleUnit>();  // set targets
+        switch (skill.targetType)
+        {
+            case SkillTargetType.SINGLE_TARGET:
+                targets.Add(target);
+                break;
+
+            case SkillTargetType.ALL_TARGETS:
+                targets.AddRange(enemyUnits);
+                break;
+
+            case SkillTargetType.SELF:
+                targets.Add(playerUnit);
+                break;
+        }
+
+        BattleMessage.instance.Show(playerUnit.unitName + " used " + skill.skillName + "!");  // attack message
+
+        bool patternFinished = false;
+
+        yield return StartCoroutine(
+            PromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
+                skill.promptPattern,
+                (hit) =>
+                {
+                    if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
+                    {
+                        Debug.Log("MISS!");
+                        return; 
+                    }
+
+                    float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
+
+                    foreach (var t in targets)  // execute effects on each target
+                    {
+                        if (t == null) 
+                        {
+                            continue;
+                        }
+                        switch (skill.skillType)
+                        {
+                            case SkillType.DAMAGE:
+                                int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
+                                int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                t.TakeDamage(finalDamage);
+                                break;
+
+                            case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                t.HealDamage(healAmount);
+                                break;
+                        }
+                    }
+                },
+                () =>
+                {
+                    patternFinished = true;  // mark pattern as finished
+                }
+            )
+        );
+
+        while (!patternFinished)  // wait for pattern to finish
+        {
+            yield return null;
+        }
+
+        yield return new WaitForSeconds(0.5f); // animations and shit go here
+
+        foreach (var t in targets) // enemies die after pattern executes instead of the instance of damage being dealt
+        {
+            if (t.hp <= 0 && !t.isPlayer)
+            {
+                t.Die();
+            }
+        }
+
+        if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)
+        {
+            yield break;
+        }
+
+        playerPhaseState = PlayerPhaseState.WAITING;  // otherwise return to waiting for next skill or turn end
+    }
+
+    public void OnSkillSelected(SkillData skill)
+    {
+        if (battleState != BattleState.PLAYER)  // failsafe
+        {
+            return; 
+        }
+
+        if (linkedSkills.Count >= maxLinkedSkills)
+        {
+            Debug.Log("Max linked skill limit reached");
+            return;
+        }
+
+        if (playerUnit.sp < skill.spCost)
+        {
+            Debug.Log("Not enough SP!");
+            return;
+        }
+
+        QueuedSkill queued = new QueuedSkill(skill);  // create new skill-target data
+        linkedSkills.Add(queued);
+
+        SkillUIManager.instance.OnSkillAdded(skill);
+
+        if (skill.targetType == SkillTargetType.SINGLE_TARGET)  // target immediately for single targetting skills
+        {
+            currentQueuedSkill = queued;
+
+            isSelectingTarget = true;
+            playerPhaseState = PlayerPhaseState.TARGET;
+
+            SkillUIManager.instance.Hide();
+            BattleMessage.instance.Show("Select a target.");
+        }
+    }
+    #endregion
 
     #region ENEMY ACTIONS
     public void NotifyEnemyDefeated(BaseBattleUnit enemy)
@@ -292,23 +591,6 @@ public class BattleManager : MonoBehaviour
         {
             ChangeState(BattleState.WIN);  // if roster is empty trigger WinBattle via ChangeState
         }
-    }
-
-    public IEnumerator ExecuteEnemyTurn(BaseBattleUnit enemy, EnemyTurnLogic turnLogic)
-    {
-        switch (turnLogic.actionType)
-        {
-            case EnemyActionType.BASIC_ATTACK:  // if the actionType is basic attack, do the damage calc and deal the damage
-                BattleMessage.instance.Show(enemy.unitName + " attacks " + turnLogic.target.unitName + "!");  // attack message
-                int damage = enemy.CalculateDamage(turnLogic.target);
-                turnLogic.target.TakeDamage(damage);
-                break;
-
-            case EnemyActionType.SKILL:  // TODO: add skills
-                break;
-        }
-
-        yield return null;
     }
     #endregion
 }

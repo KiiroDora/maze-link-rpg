@@ -21,7 +21,10 @@ public class EnemyHUD : MonoBehaviour
 
     void Update()
     {
-        if (worldAnchor == null) return;  // failsafe
+        if (worldAnchor == null) 
+        {
+            return;  // failsafe
+        }
 
         Vector3 screenPos = Camera.main.WorldToScreenPoint(worldAnchor.position);  // taking the position of the enemy canvas wise
         transform.position = screenPos + new Vector3(0, 60f, 0);  // set the position of the HUD with offset added

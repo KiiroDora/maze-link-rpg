@@ -1,19 +1,17 @@
-public enum EnemyActionType  // enum for the action enemy takes
+public class EnemyTurnLogic
 {
-    BASIC_ATTACK,
-    SKILL
-}
+    public EnemySkillData skillData;  // the action enemy takes
 
-public class EnemyTurnLogic  // contains information about the enemy turn execution, to be used by BattleManager
-{
-    public EnemyActionType actionType;
+    public BaseBattleUnit attacker;
     public BaseBattleUnit target;
 
-    public EnemyTurnLogic(EnemyActionType actionType, BaseBattleUnit target)
+    public GuardPromptData guardPattern;  // the pattern chosen for the action
+
+    public EnemyTurnLogic(EnemySkillData skillData, BaseBattleUnit attacker, BaseBattleUnit target, GuardPromptData guardPattern)
     {
-        this.actionType = actionType;
+        this.skillData = skillData;
+        this.attacker = attacker;
         this.target = target;
+        this.guardPattern = guardPattern;
     }
 }
-
-

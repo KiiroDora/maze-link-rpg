@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -16,6 +17,11 @@ public class BaseBattleUnit
     public bool isPlayer;  // whether the unit is Player or Enemy
     private GameObject gameObjectInstance;  // gameObject of enemies
 
+    public List<EnemySkillData> enemySkills;  // list of skills this enemy can use
+    public List<SkillData> knownSkills;
+    public List<SkillData> equippedSkills;
+
+
     public void SetGameObject(GameObject gameObject)
     {
         gameObjectInstance = gameObject;
@@ -29,25 +35,44 @@ public class BaseBattleUnit
     public void TakeDamage(int damage)  // Take damage, if hp drops down to 0 trigger death
     {
         hp -= Mathf.Max(0, damage);
-        hp = Mathf.Max(0, hp);  // clamp the hp value to prevent negative hp
+        hp = Mathf.Max(0, hp);  // limit the hp value to prevent negative hp
 
         OnHPChanged?.Invoke();  // invoke the event when hp changes
 
-        if (hp <= 0)
+        if (hp <= 0 && isPlayer)
         {
             Die();
         }
     }
 
-    public int CalculateDamage(BaseBattleUnit target)
+    public void HealDamage(int amount)  // Take damage, if hp drops down to 0 trigger death
     {
-        int damage = Mathf.Max(1, str - target.con);  // substract target def from atk, minimum of 1 damage
-        float randomVariation = Random.Range(0.8f, 1.2f);  // random scale for damage variation
+        hp += Mathf.Max(0, amount);
+        hp = Mathf.Min(hp, maxhp); 
 
-        // scale the damage according to level difference and variation and turn it to an integer
-        damage = Mathf.CeilToInt(damage * ((1 + (level - 1) * 0.1f) * randomVariation)); 
+        OnHPChanged?.Invoke();  // invoke the event when hp changes
+    }
 
-        return damage;
+    public void ConsumeSP(int amount)
+    {
+        sp -= amount;
+        sp = Mathf.Max(0, sp);
+
+        OnSPChanged?.Invoke();  // invoke the event when sp changes
+    }
+
+    public void GainSP(int amount)
+    {
+        sp += amount;
+        sp = Mathf.Min(sp, maxsp);
+
+        OnSPChanged?.Invoke(); 
+    }
+
+    public int CalculateDamageMultiplier(BaseBattleUnit target)
+    {
+        int damageMultiplier = Mathf.Max(0, str / target.con);  // derive multiplier from attack / defense
+        return damageMultiplier;
     }
 
     public void Die()
@@ -65,9 +90,29 @@ public class BaseBattleUnit
         }
     }
 
+    EnemySkillData ChooseEnemySkill()  // randomly chooses a pattern for now
+    {
+        if (enemySkills == null || enemySkills.Count == 0)  // safeguard
+        {
+            return null; 
+        }
+
+        int index = Random.Range(0, enemySkills.Count);
+        return enemySkills[index];
+    }
+
     public EnemyTurnLogic DecideEnemyAction(BaseBattleUnit player)
     {
-        return new EnemyTurnLogic(EnemyActionType.BASIC_ATTACK, player);  // all enemies do basic attack on player for now
+        EnemySkillData skill = ChooseEnemySkill();
+
+        return new EnemyTurnLogic(
+            skill,  // all enemies do basic attack on player for now
+            this,
+            player,
+            skill.pattern
+        );
+ 
+        // TODO: add new enemy action types
     }
 
     public BaseBattleUnit(BaseUnit data)  // for creating a BaseBattleUnit out of the BaseUnit data
@@ -88,10 +133,14 @@ public class BaseBattleUnit
             isPlayer = true;
             maxsp = player.maxsp;
             sp = player.maxsp;
+
+            knownSkills = player.knownSkills;
+            equippedSkills = player.equippedSkills;
         }
-        else if (data is BaseEnemyUnit)  // if the BaseUnit is EnemyUnit
+        else if (data is BaseEnemyUnit enemy)  // if the BaseUnit is EnemyUnit
         {
             isPlayer = false;
+            enemySkills = enemy.enemySkills;
         }
     }
 }

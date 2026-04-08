@@ -19,11 +19,11 @@ public class EnemyView : MonoBehaviour
 
     void OnMouseEnter()
     {
-        // TODO: enemy has target image on it
+        // TODO: enemy has target image on it on select phase
     }
 
     void OnMouseExit()
     {
-        // TODO: the target image is set inactive
+        // TODO: the target image is set inactive 
     }
 }
