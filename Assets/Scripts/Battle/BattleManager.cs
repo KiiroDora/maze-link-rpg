@@ -2,8 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using Mono.Cecil;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE};
+public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, ESCAPE};
 public enum PlayerActionType {ATTACK, SKILL, ITEM, RUN};
 public enum PlayerPhaseState {COMMAND, TARGET, WAITING};
 
@@ -47,6 +48,8 @@ public class BattleManager : MonoBehaviour
             instance = this;
         }
 
+        GameManager.instance.UnlockCursor();
+
         enemyInstantiateParent = GameObject.Find("Enemies").transform;
     }
     
@@ -85,6 +88,10 @@ public class BattleManager : MonoBehaviour
     // TODO: waitforseconds on all IEnumerators
     public IEnumerator InitializeBattle()
     {
+        // get current player and encounter data
+        playerData = GameManager.instance.playerData;
+        encounterData = GameManager.instance.pendingEncounter;
+
         playerUnit = new BaseBattleUnit(playerData);  // set player unit 
         HUD_Manager.instance.InitializePlayer(playerUnit);  // set player HUD 
 
@@ -214,13 +221,41 @@ public class BattleManager : MonoBehaviour
     public IEnumerator WinBattle()
     {
         BattleMessage.instance.Show("Victory!");
-        yield return null;
+        yield return new WaitForSeconds(1f);
+
+        ExitBattle();
+    }
+
+    public IEnumerator EscapeBattle()
+    {
+        BattleMessage.instance.Show("Ran away...");
+        yield return new WaitForSeconds(1f);
+        
+        ExitBattle();
     }
 
     public IEnumerator LoseBattle()
     {
         Debug.Log("GAMEOVER");  // placeholder
-        yield return null;
+        yield return new WaitForSeconds(1f);
+        
+        // TODO: make gameover menu and returning to overworld becomes an option and not mandatory. find way to redo battles 
+        ExitBattle();
+    }
+
+    void ExitBattle()
+    {
+        // reset stats and stuff
+        GameManager.instance.playerData.hp = playerUnit.hp;
+        GameManager.instance.playerData.sp = 0;
+        linkedSkills.Clear();
+        playerPhaseState = PlayerPhaseState.COMMAND;
+
+        // later this will transition scenes
+        Debug.Log("Exit battle");
+
+        ChangeState(BattleState.ESCAPE);
+        SceneManager.LoadScene(GameManager.instance.returnSceneName);
     }
     #endregion
 
@@ -280,7 +315,7 @@ public class BattleManager : MonoBehaviour
     {
         Debug.Log("RUN");
         playerActionType = PlayerActionType.RUN;
-        yield return null;
+        yield return EscapeBattle();
     }
 
     public void OnPlayerRun()
@@ -289,6 +324,8 @@ public class BattleManager : MonoBehaviour
         {
             return;
         }
+
+        playerPhaseState = PlayerPhaseState.WAITING;
 
         StartCoroutine(PlayerRun());
     }
