@@ -5,14 +5,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, ESCAPE};
-public enum PlayerActionType {ATTACK, SKILL, ITEM, RUN};
+public enum PlayerActionType {NONE, SKILL, ITEM, RUN};
 public enum PlayerPhaseState {COMMAND, TARGET, WAITING};
 
 public class BattleManager : MonoBehaviour
 {
     // Data received from the ScriptableObjects
     public PlayerUnit playerData;
-    public EncounterData encounterData;
+    public Encounter encounter;
 
     // The classes used for battle
     public BaseBattleUnit playerUnit;
@@ -90,12 +90,12 @@ public class BattleManager : MonoBehaviour
     {
         // get current player and encounter data
         playerData = GameManager.instance.playerData;
-        encounterData = GameManager.instance.pendingEncounter;
+        encounter = GameManager.instance.pendingEncounter;
 
         playerUnit = new BaseBattleUnit(playerData);  // set player unit 
         HUD_Manager.instance.InitializePlayer(playerUnit);  // set player HUD 
 
-        foreach (EncounterSlot slot in encounterData.enemies)
+        foreach (EncounterSlot slot in encounter.encounterData.enemies)
         {
             // Create a new BattleUnit instance from the enemy data and add it to the enemy roster
             BaseBattleUnit enemyBattleUnit = new BaseBattleUnit(slot.enemyData);
@@ -131,6 +131,8 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator StartEnemyTurn()
     {
+        playerActionType = PlayerActionType.NONE;
+
         HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
 
         // create a list of enemy actions
@@ -223,7 +225,7 @@ public class BattleManager : MonoBehaviour
         BattleMessage.instance.Show("Victory!");
         yield return new WaitForSeconds(1f);
 
-        ExitBattle();
+        ExitBattle(Encounter.EncounterResult.WIN);
     }
 
     public IEnumerator EscapeBattle()
@@ -231,7 +233,7 @@ public class BattleManager : MonoBehaviour
         BattleMessage.instance.Show("Ran away...");
         yield return new WaitForSeconds(1f);
         
-        ExitBattle();
+        ExitBattle(Encounter.EncounterResult.RUN);
     }
 
     public IEnumerator LoseBattle()
@@ -240,10 +242,10 @@ public class BattleManager : MonoBehaviour
         yield return new WaitForSeconds(1f);
         
         // TODO: make gameover menu and returning to overworld becomes an option and not mandatory. find way to redo battles 
-        ExitBattle();
+        ExitBattle(Encounter.EncounterResult.LOSE);
     }
 
-    void ExitBattle()
+    void ExitBattle(Encounter.EncounterResult result)
     {
         // reset stats and stuff
         GameManager.instance.playerData.hp = playerUnit.hp;
@@ -251,11 +253,14 @@ public class BattleManager : MonoBehaviour
         linkedSkills.Clear();
         playerPhaseState = PlayerPhaseState.COMMAND;
 
-        // later this will transition scenes
-        Debug.Log("Exit battle");
-
         ChangeState(BattleState.ESCAPE);
-        SceneManager.LoadScene(GameManager.instance.returnSceneName);
+        
+        // set result
+        encounter.encounterResult = result;
+
+        // handle transition
+        // TODO: later this will transition scenes
+        SceneTransitionManager.instance.ExitBattle();
     }
     #endregion
 
@@ -281,18 +286,6 @@ public class BattleManager : MonoBehaviour
         }
 
         StartCoroutine(PlayerItem());
-    }
-
-    public IEnumerator PlayerAttack()  // TODO: remove this and attack command in general
-    {
-        Debug.Log("ATTACK");
-        playerActionType = PlayerActionType.ATTACK;
-
-        isSelectingTarget = true;
-        playerPhaseState = PlayerPhaseState.TARGET;
-
-        yield return null;
-        // TODO: Camera zoom out and show enemies
     }
 
     public IEnumerator PlayerSkill()

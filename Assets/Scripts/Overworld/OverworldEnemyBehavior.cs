@@ -2,11 +2,13 @@ using UnityEngine;
 
 public class OverworldEnemyBehavior : MonoBehaviour
 {
-    public EncounterData encounter;
+    public string spawnerID;
+    public EncounterData encounterData;
+
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player"))
+        if (!other.CompareTag("Player") || GameManager.instance.pendingEncounter != null || GameManager.instance.IsInvincible)
         {
             return;
         }
@@ -15,6 +17,6 @@ public class OverworldEnemyBehavior : MonoBehaviour
         GetComponent<Collider>().enabled = false;
 
         // Load battle scene
-        SceneTransitionManager.instance.EnterBattle(encounter, PlayerMovement.playerTransform.position);
+        SceneTransitionManager.instance.EnterBattle(encounterData, spawnerID, PlayerMovement.playerTransform.position);
     }
 }

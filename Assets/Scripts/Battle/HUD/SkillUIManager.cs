@@ -12,6 +12,8 @@ public class SkillUIManager : MonoBehaviour
     public GameObject skillButtonPrefab;
     public Transform linkedSkillContent;
 
+    public Button skillMenuButton;
+
 
     void Awake()
     {
@@ -30,6 +32,7 @@ public class SkillUIManager : MonoBehaviour
     public void ShowSkills(List<SkillData> skills)
     {
         panel.SetActive(true);
+        skillMenuButton.interactable = false;
         
         BattleManager.instance.linkedSkills.Clear();  // initialize linked skill list
         ClearLinkedButtonList();
@@ -65,12 +68,16 @@ public class SkillUIManager : MonoBehaviour
 
     public void OnExecutePressed()
     {
+        skillMenuButton.interactable = true;
+
         BattleManager.instance.ExecuteLinkedSkills();
         ClearLinkedButtonList();
     }
 
     public void OnCancelPressed()
     {
+        skillMenuButton.interactable = true;
+
         BattleManager.instance.playerUnit.sp = BattleManager.spAtSkillSelect;
         BattleManager.instance.playerUnit.OnSPChanged?.Invoke();
 

@@ -1,6 +1,6 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
@@ -10,9 +10,17 @@ public class GameManager : MonoBehaviour
     public bool hasReturnPosition = false;
 
     public PlayerUnit playerData;
-    public EncounterData pendingEncounter;
+    public Encounter pendingEncounter;
+
+    // set of defeated enemies on the overworld
+    public HashSet<string> defeatedSpawners = new();
 
     public static GameManager instance;
+
+    // invincibility frames after player triggers a battle
+    public float encounterInvincibilityTime = 2f;
+    private float invincibilityTimer = 0f;
+    public bool IsInvincible => invincibilityTimer > 0f;
 
 
     void Awake()
@@ -28,6 +36,14 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        if (invincibilityTimer > 0f)
+        {
+            invincibilityTimer -= Time.deltaTime;
+        }
+    }
+
     public void LockCursor()
     {
         // Locks cursor
@@ -40,5 +56,10 @@ public class GameManager : MonoBehaviour
         // Locks cursor
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+    }
+
+    public void StartInvincibility()
+    {
+        invincibilityTimer = encounterInvincibilityTime;
     }
 }
