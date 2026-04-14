@@ -166,6 +166,7 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
+  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
   enemyContainer: {fileID: 0}
 --- !u!1 &123508972
 GameObject:
@@ -391,6 +392,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1735474827}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &292751259
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 292751260}
+  - component: {fileID: 292751261}
+  m_Layer: 0
+  m_Name: Enemy  (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &292751260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292751259}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.18, y: 4, z: -0.41}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1917003088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &292751261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292751259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3371b773633d8674c8d4f954f083a3f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
+  spawnerID: 
+  canSpawn: 1
+  enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
+  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
+  enemyContainer: {fileID: 0}
 --- !u!1 &488956336
 GameObject:
   m_ObjectHideFlags: 0
@@ -450,7 +500,7 @@ GameObject:
   - component: {fileID: 609197029}
   - component: {fileID: 609197028}
   - component: {fileID: 609197030}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: MC
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -769,7 +819,7 @@ GameObject:
   - component: {fileID: 765870643}
   - component: {fileID: 765870642}
   - component: {fileID: 765870645}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
@@ -1006,6 +1056,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1735474827}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1144250929
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1144250930}
+  m_Layer: 0
+  m_Name: Enemies
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1144250930
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144250929}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1185493439
 GameObject:
   m_ObjectHideFlags: 0
@@ -1054,6 +1135,7 @@ MonoBehaviour:
   returnPosition: {x: 0, y: 0, z: 0}
   hasReturnPosition: 0
   playerData: {fileID: 11400000, guid: 3ef10a8769cb03746aa822bd3c6e8b9e, type: 2}
+  encounterInvincibilityTime: 2
 --- !u!1 &1292233685
 GameObject:
   m_ObjectHideFlags: 0
@@ -1101,6 +1183,7 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
+  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
   enemyContainer: {fileID: 0}
 --- !u!1 &1454657452
 GameObject:
@@ -1111,7 +1194,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1454657453}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Camera Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1281,6 +1364,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 65341141}
+  - {fileID: 292751260}
   - {fileID: 1292233686}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1533,3 +1617,4 @@ SceneRoots:
   - {fileID: 1735474827}
   - {fileID: 609197027}
   - {fileID: 1917003088}
+  - {fileID: 1144250930}

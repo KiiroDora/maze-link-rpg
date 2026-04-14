@@ -5,11 +5,12 @@ public class EnemySpawner : MonoBehaviour
     public string spawnerID;
     public bool canSpawn = true;
     public GameObject enemyPrefab;
+    public GameObject shadowPrefab;
     public Transform enemyContainer;
 
     void Awake()
     {
-        enemyContainer = GameObject.Find("Enemy Spawn Spots").transform;
+        enemyContainer = GameObject.Find("Enemies").transform;
 
         if (string.IsNullOrEmpty(spawnerID))
         {
@@ -33,8 +34,10 @@ public class EnemySpawner : MonoBehaviour
         if (canSpawn) 
         {
             GameObject enemy = Instantiate(enemyPrefab, transform.position, transform.rotation, enemyContainer);
+            GameObject shadow = Instantiate(shadowPrefab, transform.position, transform.rotation, enemyContainer);
 
             enemy.GetComponent<OverworldEnemyBehavior>().spawnerID = spawnerID;
+            shadow.GetComponent<BlobShadow>().target = enemy.transform;
         }
     }
 }

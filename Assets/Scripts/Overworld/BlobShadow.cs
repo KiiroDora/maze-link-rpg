@@ -1,0 +1,22 @@
+using UnityEngine;
+
+public class BlobShadow : MonoBehaviour
+{
+    public Transform target;  // object this shadow is connected to
+    public float rayDistance = 5f;
+    public float groundHeight = 0f;
+    public LayerMask groundMask;
+
+    void LateUpdate()
+    {
+        if (target.position.y > transform.position.y + 0.05f)
+        {
+            float heightDiff = Mathf.Max(target.position.y - transform.position.y, 0.05f);
+            transform.localScale = Vector3.one / heightDiff;
+        }
+
+        Vector3 pos = target.position;
+        pos.y = groundHeight + 0.01f; 
+        transform.position = pos;
+    }
+}
