@@ -55,11 +55,14 @@ public class SkillUIManager : MonoBehaviour
         {
             // seek and remove the queued skill from the list
             BattleManager.QueuedSkill queuedSkill = BattleManager.instance.linkedSkills.Find(
-                queued => queued.skill == skill && queued.target == null
+                queued => queued.skill == skill
             );
             BattleManager.instance.linkedSkills.Remove(queuedSkill);
 
             BattleManager.instance.playerUnit.GainSP(skill.spCost);
+
+            RefreshSkillButtons(BattleManager.instance.playerUnit.equippedSkills);
+            
             Destroy(obj);
         });
 
