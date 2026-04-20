@@ -79,8 +79,6 @@ public class SkillUIManager : MonoBehaviour
 
     public void OnCancelPressed()
     {
-        skillMenuButton.interactable = true;
-
         BattleManager.instance.playerUnit.sp = BattleManager.spAtSkillSelect;
         BattleManager.instance.playerUnit.OnSPChanged?.Invoke();
 
@@ -126,6 +124,7 @@ public class SkillUIManager : MonoBehaviour
 
     public void Hide()
     {
+        skillMenuButton.interactable = true;
         panel.SetActive(false);
     }
 

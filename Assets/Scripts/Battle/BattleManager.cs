@@ -94,6 +94,7 @@ public class BattleManager : MonoBehaviour
 
         playerUnit = new BaseBattleUnit(playerData);  // set player unit 
         HUD_Manager.instance.InitializePlayer(playerUnit);  // set player HUD 
+        spAtSkillSelect = playerUnit.sp;
 
         foreach (EncounterSlot slot in encounter.encounterData.enemies)
         {
@@ -292,6 +293,7 @@ public class BattleManager : MonoBehaviour
     {
         playerActionType = PlayerActionType.SKILL;
 
+        ItemUIManager.instance.OnCancelPressed();
         SkillUIManager.instance.ShowSkills(playerUnit.equippedSkills);
 
         yield return null;
@@ -299,8 +301,11 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator PlayerItem()
     {
-        Debug.Log("ITEM");
         playerActionType = PlayerActionType.ITEM;
+
+        SkillUIManager.instance.OnCancelPressed();
+        ItemUIManager.instance.ShowItems(InventoryManager.instance.inventory);
+
         yield return null;
     }
 
@@ -344,6 +349,40 @@ public class BattleManager : MonoBehaviour
         SkillUIManager.instance.Show();
         playerPhaseState = PlayerPhaseState.COMMAND;  // return to skill selection
     }
+
+    public void OnItemSelected(Item item)
+    {
+        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND)
+            return;
+
+        playerPhaseState = PlayerPhaseState.WAITING;
+
+        ItemUIManager.instance.Hide();
+
+        StartCoroutine(UseItem(item));
+    }
+
+    IEnumerator UseItem(Item item)
+    {
+        BattleMessage.instance.Show(playerUnit.unitName + " used " + item.itemName + "!");
+
+        yield return new WaitForSeconds(0.5f);
+
+        bool success = InventoryManager.instance.UseItem(item);
+
+        if (!success)
+        {
+            Debug.Log("Failed item usage");
+        }
+
+        yield return new WaitForSeconds(0.5f);
+
+        if (battleState == BattleState.PLAYER)
+        {
+            ChangeState(BattleState.ENEMY);
+        }
+    }
+
     #endregion
 
     #region SKILLS

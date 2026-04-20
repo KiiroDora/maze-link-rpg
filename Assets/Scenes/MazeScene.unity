@@ -1203,6 +1203,57 @@ MonoBehaviour:
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
   shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
   enemyContainer: {fileID: 0}
+--- !u!1 &1315700439
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1315700441}
+  - component: {fileID: 1315700440}
+  m_Layer: 0
+  m_Name: Inventory Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1315700440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315700439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05e7463a2bb5156469d8bde842c84aef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryManager
+  inventory:
+  - item: {fileID: 11400000, guid: 139eb289a444f51478c9317e0b1949a3, type: 2}
+    quantity: 5
+  - item: {fileID: 11400000, guid: cae0b21404bb5f64d96111d8eca019fd, type: 2}
+    quantity: 5
+  - item: {fileID: 11400000, guid: 334c6b854b0849e47b84340df97d4b3b, type: 2}
+    quantity: 5
+--- !u!4 &1315700441
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315700439}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -21.64061, y: -0, z: -29.96616}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1454657452
 GameObject:
   m_ObjectHideFlags: 0
@@ -1862,6 +1913,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 1185493440}
   - {fileID: 488956338}
+  - {fileID: 1315700441}
   - {fileID: 2087597410}
   - {fileID: 609197027}
   - {fileID: 1917003088}
