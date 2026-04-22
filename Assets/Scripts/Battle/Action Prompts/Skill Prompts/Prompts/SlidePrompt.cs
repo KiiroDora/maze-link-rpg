@@ -35,40 +35,45 @@ public class SlidePrompt : SkillPrompt, IPointerDownHandler, IPointerUpHandler  
 
         timer += Time.deltaTime;  // increment time for timer
 
-        if (holding)  // if the player is holding the circle
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            startCircle.parent as RectTransform,  // parent transform of the start circle except it's RectTransform
+            Input.mousePosition,  // take the mouse position
+            null,  // no camera needed
+            out Vector2 mouse  // Vector2 mouse is given the correlating position on the canvas according to mouse position
+        );
+
+        float distance = Vector2.Distance(mouse, endPos);  // calculate distance between mouse and end position
+
+        if (holding && distance < 40f)  // if the player is holding the circle + Perfect condition
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                startCircle.parent as RectTransform,  // parent transform of the start circle except it's RectTransform
-                Input.mousePosition,  // take the mouse position
-                null,  // no camera needed
-                out Vector2 mouse  // Vector2 mouse is given the correlating position on the canvas according to mouse position
-            );
-
-            float distance = Vector2.Distance(mouse, endPos);  // calculate distance between mouse and end position
-
-            if (distance < 40f)  // Perfect condition
-            {
-                resolved = true;  // set input as resolved
-                callback?.Invoke(PromptHitType.PERFECT); 
-                Destroy(gameObject); 
-            }
-
-            if (timer >= duration)  // if timer goes above the set duration
-            {
-                if (distance < 100f)  // Good conditions
-                {
-                    resolved = true;  // set input as resolved
-                    callback?.Invoke(PromptHitType.GOOD);  // Perfect if distance is less than 40f
-                    Destroy(gameObject);  
-                }
-        
-                else  // miss otherwise
-                {
-                    callback?.Invoke(PromptHitType.MISS);
-                    Destroy(gameObject);
-                }
-            }
+            Resolve(PromptHitType.GOOD);
+            return; 
         }
+
+        if (timer >= duration)  // if timer goes above the set duration
+        {
+            if (holding && distance < 100f)  // if the player is holding the circle + Good condition
+            {
+                Resolve(PromptHitType.GOOD);
+            }
+    
+            else  // miss otherwise
+            {
+                Resolve(PromptHitType.MISS);
+            }
+        }   
+    }
+
+    void Resolve(PromptHitType result)
+    {
+        if (resolved)  // failsafe
+        {
+            return; 
+        }
+
+        resolved = true;  // set input as resolved
+        callback?.Invoke(result);
+        Destroy(gameObject);
     }
 
     // set the holding bool depending on whether the mouse is held down on circle or not

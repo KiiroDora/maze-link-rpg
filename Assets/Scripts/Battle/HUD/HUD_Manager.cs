@@ -9,6 +9,10 @@ public class HUD_Manager : MonoBehaviour
     public EnemyHUD enemyHUDPrefab;
     public Transform enemyHUDContainer;
 
+    public TargetUI targetUIPrefab;
+    public Transform targetUIContainer;
+    private Dictionary<BaseBattleUnit, TargetUI> targetUIMap = new();
+
     public static Camera mainCamera;
 
     private Dictionary<BaseBattleUnit, EnemyHUD> enemyHUDMap = new();
@@ -46,6 +50,29 @@ public class HUD_Manager : MonoBehaviour
         {
             Destroy(hud.gameObject);
             enemyHUDMap.Remove(enemy);
+        }
+    }
+
+    public void AddTargetUI(BaseBattleUnit enemy)
+    {
+        TargetUI ui = Instantiate(targetUIPrefab, targetUIContainer);
+        EnemyView view = enemy.GetGameObject().GetComponent<EnemyView>();
+        ui.Initialize(enemy, view.GetTargetAnchor());
+        targetUIMap.Add(enemy, ui);
+    }
+
+    public TargetUI GetTargetUI(BaseBattleUnit enemy)
+    {
+        targetUIMap.TryGetValue(enemy, out TargetUI ui);
+        return ui;
+    }
+
+    public void RemoveTargetUI(BaseBattleUnit enemy)
+    {
+        if (targetUIMap.TryGetValue(enemy, out TargetUI ui))
+        {
+            Destroy(ui.gameObject);
+            targetUIMap.Remove(enemy);
         }
     }
 }

@@ -113,6 +113,7 @@ public class BattleManager : MonoBehaviour
             enemyGameObject.GetComponent<EnemyView>().Initialize(enemyBattleUnit);  // linking the EnemyView with the BattleUnit
             enemyBattleUnit.SetGameObject(enemyGameObject);  // connect enemy battleunit with its gameObject
             HUD_Manager.instance.AddEnemy(enemyBattleUnit);  // set up enemy HUD
+            HUD_Manager.instance.AddTargetUI(enemyBattleUnit);  // set up target UI for enemy HUD
 
             enemyGameObject.name = enemyBattleUnit.unitName;  // TODO: Differentiating enemies with same name by adding A B C etc.
         }
@@ -347,6 +348,12 @@ public class BattleManager : MonoBehaviour
         }
 
         SkillUIManager.instance.Show();
+
+        foreach (var enemy in enemyUnits)
+        {
+            HUD_Manager.instance.GetTargetUI(enemy)?.SetActiveState(false);
+        }
+
         playerPhaseState = PlayerPhaseState.COMMAND;  // return to skill selection
     }
 
@@ -606,6 +613,10 @@ public class BattleManager : MonoBehaviour
 
             isSelectingTarget = true;
             playerPhaseState = PlayerPhaseState.TARGET;
+            foreach (var enemy in enemyUnits)
+            {
+                HUD_Manager.instance.GetTargetUI(enemy)?.SetActiveState(true);
+            }
 
             SkillUIManager.instance.Hide();
             BattleMessage.instance.Show("Select a target.");
@@ -618,6 +629,7 @@ public class BattleManager : MonoBehaviour
     {
         enemyUnits.Remove(enemy);  // remove enemy from list
         HUD_Manager.instance.RemoveEnemy(enemy);  // remove enemy HUD
+        HUD_Manager.instance.RemoveTargetUI(enemy);  // remove target UI
 
         if (enemyUnits.Count == 0 && battleState != BattleState.LOSE)
         {

@@ -13,6 +13,7 @@ public class PromptManager : MonoBehaviour
 
     List<SkillPrompt> activePrompts = new List<SkillPrompt>();  // list to keep track of active patterns
     bool isCancelled;  // to cancel patterns prematurely
+    int totalPromptCount, resolvedPromptCount;  // keeping track of pattern prompts to determine which ones ended
 
     public static PromptManager instance;
 
@@ -33,6 +34,8 @@ public class PromptManager : MonoBehaviour
     public IEnumerator PlayPattern(ActionPromptData pattern, System.Action<SkillPrompt.PromptHitType> onNodeResolved, System.Action onComplete)
     {
         isCancelled = false;
+        totalPromptCount = 0;
+        resolvedPromptCount = 0;
 
         if (pattern.nodes.Count == 0)  // safeguard for empty patterns
         {
@@ -48,6 +51,8 @@ public class PromptManager : MonoBehaviour
             {
                 yield break;
             }
+
+            totalPromptCount++;
 
             pattern.currentNode = node;
             float waitTime = startTime + node.spawnTime - Time.time;  // calculate the time needed to resolve the node
@@ -65,23 +70,9 @@ public class PromptManager : MonoBehaviour
             SpawnPrompt(node, onNodeResolved);
         }
 
-        PromptNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
-        float patternEndTime = startTime + lastNode.spawnTime + lastNode.duration;  // the pattern ends after the last node resolves
-        float remainingTime = patternEndTime - Time.time;
-
-        if (remainingTime > 0)  // wait for pattern to end if there's still time left
+        while (!isCancelled && resolvedPromptCount < totalPromptCount)  // stall until all prompts resolve
         {
-            float timer = 0f;
-            while (timer < remainingTime)  // if cancelled, will cut wait time to immediately end
-            {
-                if (isCancelled) 
-                {
-                    yield break;
-                }
-
-                timer += Time.deltaTime;
-                yield return null;
-            }
+            yield return null;
         }
 
         if (!isCancelled)
@@ -102,6 +93,7 @@ public class PromptManager : MonoBehaviour
                 tap.Initialize(node.position, node.duration, (hit) =>
                 {
                     activePrompts.Remove(tap);  // remove finished prompts from the list
+                    resolvedPromptCount++;  // increment resolvedPrompt count
                     onNodeResolved?.Invoke(hit);
                 });
                 activePrompts.Add(tap);  // add the newly initialized prompt to the list
@@ -115,6 +107,7 @@ public class PromptManager : MonoBehaviour
                 slide.Initialize(node.position, node.endPosition, node.duration, (hit) =>
                 {
                     activePrompts.Remove(slide);
+                    resolvedPromptCount++;
                     onNodeResolved?.Invoke(hit);
                 });
                 activePrompts.Add(slide);
@@ -128,6 +121,7 @@ public class PromptManager : MonoBehaviour
                 spin.Initialize(node.position, node.requiredSpin, node.duration, (hit) =>
                 {
                     activePrompts.Remove(spin);
+                    resolvedPromptCount++;
                     onNodeResolved?.Invoke(hit);
                 });
                 activePrompts.Add(spin);
@@ -154,5 +148,7 @@ public class PromptManager : MonoBehaviour
     {
         CancelPattern();
         isCancelled = false;
+        totalPromptCount = 0;
+        resolvedPromptCount = 0;
     }
 }
