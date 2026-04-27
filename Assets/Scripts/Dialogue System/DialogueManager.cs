@@ -1,12 +1,9 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
-using System.Collections.Generic;
 
 public class DialogueManager : MonoBehaviour
 {
-    public static DialogueManager instance;
-
     public GameObject dialogueUI;
     public TMP_Text dialogueText;
     public TMP_Text speakerText;
@@ -18,12 +15,19 @@ public class DialogueManager : MonoBehaviour
 
     bool isTyping;
     bool skipRequested;
+    public bool IsRunning { get; private set; }
 
     Coroutine typingCoroutine;
 
+    PlayerMovement playerMovement;
+    PlayerInteraction playerInteraction;
+
+    public static DialogueManager instance;
+
+
     void Awake()
     {
-        if (instance != null && instance != this)
+        if (instance != null && instance != this)  // singleton
         {
             Destroy(gameObject);
         }
@@ -31,6 +35,12 @@ public class DialogueManager : MonoBehaviour
         {
             instance = this;
         }
+    }
+
+    void Start()
+    {
+        playerMovement = FindFirstObjectByType<PlayerMovement>();
+        playerInteraction = FindFirstObjectByType<PlayerInteraction>();
     }
 
     void Update()
@@ -62,7 +72,19 @@ public class DialogueManager : MonoBehaviour
 
         Time.timeScale = 0f;
 
+        IsRunning = true;
         dialogueUI.SetActive(true);
+
+        // stop player movement and interactions
+        if (playerMovement != null) 
+        {
+            playerMovement.enabled = false;
+        }
+
+        if (playerInteraction != null)
+        {
+            playerInteraction.enabled = false;
+        }
 
         currentGraph = graph;
         currentIndex = 0;
@@ -136,10 +158,21 @@ public class DialogueManager : MonoBehaviour
 
     void EndDialogue()
     {
+        // restore player movement and interactions
+        if (playerMovement != null)
+        {
+            playerMovement.enabled = true;
+        }
+
+        if (playerInteraction != null)
+        {
+            playerInteraction.enabled = true;
+        }
+
         Time.timeScale = 1f;
 
+        IsRunning = false;
         dialogueUI.SetActive(false);
-
         currentGraph = null;
     }
 }

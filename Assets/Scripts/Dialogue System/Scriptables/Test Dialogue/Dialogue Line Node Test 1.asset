@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Dialogue Line Node Test 1
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
   nextNode: {fileID: 0}
-  text: Purple day we're having, huh? wehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  text: wrapping teeeeeeeeeeeeeeeeeeeeeeeeeeeestttttttttttttttttttt!!!!!!!!!!!!!!!!!!!!!!
   speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}

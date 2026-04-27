@@ -82,6 +82,11 @@ public class PlayerInteraction : MonoBehaviour
 
     public void OnInteract(InputAction.CallbackContext context)
     {
+        if (DialogueManager.instance != null && DialogueManager.instance.IsRunning)
+        {
+            return;
+        }
+
         if (!context.performed) 
         {
             return;
