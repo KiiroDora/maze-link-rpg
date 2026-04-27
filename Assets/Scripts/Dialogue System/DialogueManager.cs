@@ -123,28 +123,28 @@ public class DialogueManager : MonoBehaviour
         isTyping = true;
         skipRequested = false;
 
-        dialogueText.text = "";
-        int index = 0;
+        dialogueText.text = fullText;
+        dialogueText.maxVisibleCharacters = 0;
 
-        while (index < fullText.Length)
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        dialogueText.ForceMeshUpdate();
+
+        int totalChars = dialogueText.textInfo.characterCount;
+        int visibleCount = 0;
+
+        while (visibleCount < totalChars)
         {
             if (skipRequested)
             {
-                dialogueText.text = fullText;
+                dialogueText.maxVisibleCharacters = totalChars;
                 break;
             }
 
-            dialogueText.text += fullText[index];
-            index++;
+            visibleCount++;
+            dialogueText.maxVisibleCharacters = visibleCount;
 
-            float timer = 0f;
-            float delay = 1f / textSpeed;
-
-            while (timer < delay)
-            {
-                timer += Time.unscaledDeltaTime;
-                yield return null;
-            }
+            yield return new WaitForSecondsRealtime(1f/textSpeed);
         }
 
         isTyping = false;
