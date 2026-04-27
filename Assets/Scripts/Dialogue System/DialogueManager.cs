@@ -8,6 +8,10 @@ public class DialogueManager : MonoBehaviour
     public TMP_Text dialogueText;
     public TMP_Text speakerText;
 
+    public GameObject choicePanel;
+    public Transform choiceContainer;
+    public GameObject choiceButtonPrefab;
+
     public float textSpeed = 30f;
 
     DialogueGraph currentGraph;
@@ -15,6 +19,7 @@ public class DialogueManager : MonoBehaviour
 
     bool isTyping;
     bool skipRequested;
+    bool waitingForChoice;
     public bool IsRunning { get; private set; }
 
     Coroutine typingCoroutine;
@@ -74,6 +79,8 @@ public class DialogueManager : MonoBehaviour
 
         IsRunning = true;
         dialogueUI.SetActive(true);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
 
         // stop player movement and interactions
         if (playerMovement != null) 
@@ -94,7 +101,13 @@ public class DialogueManager : MonoBehaviour
 
     void ProcessNode()
     {
-        if (currentGraph == null || currentIndex >= currentGraph.nodes.Count)
+        if (currentGraph == null)
+        {
+            EndDialogue();
+            return;
+        }
+
+        if (currentIndex >= currentGraph.nodes.Count)
         {
             EndDialogue();
             return;
@@ -104,18 +117,74 @@ public class DialogueManager : MonoBehaviour
 
         if (node is DialogueLineNode lineNode)
         {
+            HideChoices();
+
             if (typingCoroutine != null)
             {
                 StopCoroutine(typingCoroutine);
             }
 
-            speakerText.text = lineNode.speaker != null ? lineNode.speaker.speakerName : "";  // ternary operator to set speaker name
+            speakerText.text = lineNode.speaker != null ? lineNode.speaker.speakerName : "";
+            if (lineNode.showCG)
+            {
+                // placeholder for CG system
+            }
             typingCoroutine = StartCoroutine(TypeText(lineNode.text));
         }
+
+        else if (node is DialogueChoiceNode choiceNode)
+        {
+            if (isTyping)
+            {
+                return;
+            }
+
+            ShowChoices(choiceNode);
+        }
+
         else if (node is DialogueEndNode)
         {
             EndDialogue();
         }
+    }
+
+    void ShowChoices(DialogueChoiceNode node)
+    {
+        waitingForChoice = true;
+        choicePanel.SetActive(true);
+
+        foreach (Transform child in choiceContainer)
+        {
+            Destroy(child.gameObject);
+        }
+
+        foreach (var choice in node.choices)
+        {
+            GameObject obj = Instantiate(choiceButtonPrefab, choiceContainer);
+
+            TMP_Text text = obj.GetComponentInChildren<TMP_Text>();
+            text.text = choice.text;
+
+            obj.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
+            {
+                SelectChoice(choice);
+            });
+        }
+    }
+
+    void HideChoices()
+    {
+        choicePanel.SetActive(false);
+    }
+
+    void SelectChoice(DialogueChoice choice)
+    {
+        HideChoices();
+
+        waitingForChoice = false;
+        currentIndex = currentGraph.nodes.IndexOf(choice.nextNode);
+
+        ProcessNode();
     }
 
     IEnumerator TypeText(string fullText)
@@ -152,6 +221,16 @@ public class DialogueManager : MonoBehaviour
 
     void Proceed()
     {
+        if (isTyping || waitingForChoice)
+        {
+            return;
+        }
+
+        if (currentGraph.nodes[currentIndex].nextNode is DialogueEndNode)
+        {
+            EndDialogue();
+        }
+
         currentIndex++;
         ProcessNode();
     }
@@ -171,6 +250,8 @@ public class DialogueManager : MonoBehaviour
 
         Time.timeScale = 1f;
 
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         IsRunning = false;
         dialogueUI.SetActive(false);
         currentGraph = null;

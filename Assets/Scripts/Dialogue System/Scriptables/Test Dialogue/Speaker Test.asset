@@ -10,6 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b35f03d9990a1f34e8ffefeb9cf00fa9, type: 3}
-  m_Name: Dialogue Speaker Node Test
+  m_Name: Speaker Test
   m_EditorClassIdentifier: Assembly-CSharp::SpeakerData
   speakerName: Test
