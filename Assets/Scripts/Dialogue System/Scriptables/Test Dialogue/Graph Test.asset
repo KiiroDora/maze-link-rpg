@@ -12,13 +12,108 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
   m_Name: DialogueLineNode
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
-  nextNode: {fileID: 11400000, guid: 50a9e7c13452fae4089570ea06c2836e, type: 2}
+  nextNode: {fileID: 8688610338557030304}
   text: Right? So you get it!
   speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}
-  leftCharacter: {fileID: 0}
-  rightCharacter: {fileID: 0}
-  cgImage: {fileID: 0}
   showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 0
+--- !u!114 &-8582247318463121142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
+  m_Name: DialogueLineNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
+  nextNode: {fileID: 0}
+  text: And show you this beautiful CG?
+  speaker: {fileID: 11400000, guid: b65b3240ebb601148a1f9eec8c17a1d6, type: 2}
+  showCG: 1
+  cgImage: {fileID: 21300000, guid: 9fa54350697f8a84db7ecd1dc13cc6c0, type: 3}
+  hideCG: 0
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 0
+--- !u!114 &-7833788523793713054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
+  m_Name: DialogueLineNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
+  nextNode: {fileID: 0}
+  text: And mind if I give you these?
+  speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}
+  showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 1
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 1
+--- !u!114 &-7084755600913011325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19d12de87316c844fbde00bae50ef3bc, type: 3}
+  m_Name: DialogueEventNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEventNode
+  nextNode: {fileID: 0}
+  dialogueEvent: {fileID: 11400000, guid: b5ea6db6dba305647b4086bb7fc75407, type: 2}
+--- !u!114 &-4054603969690569841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
+  m_Name: DialogueLineNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
+  nextNode: {fileID: 0}
+  text: (You received 10 "Potion II".)
+  speaker: {fileID: 0}
+  showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 1
+  hideRightSpeaker: 1
+--- !u!114 &-1274877386149760403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
+  m_Name: DialogueLineNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
+  nextNode: {fileID: 0}
+  text: Now, you wanna battle?
+  speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}
+  showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37,6 +132,29 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a80f2c398445877489be50b173c9c07e, type: 2}
   - {fileID: -8618520133041219941}
   - {fileID: 7409031254167560983}
+  - {fileID: 8688610338557030304}
+  - {fileID: -8582247318463121142}
+  - {fileID: -7833788523793713054}
+  - {fileID: 202540256683447267}
+  - {fileID: -4054603969690569841}
+  - {fileID: -1274877386149760403}
+  - {fileID: 8071894231022839573}
+  - {fileID: -7084755600913011325}
+  - {fileID: 8549290744318397877}
+--- !u!114 &202540256683447267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19d12de87316c844fbde00bae50ef3bc, type: 3}
+  m_Name: DialogueEventNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueEventNode
+  nextNode: {fileID: 0}
+  dialogueEvent: {fileID: 11400000, guid: 70e1b319e98e9e547accba8b00de6c4d, type: 2}
 --- !u!114 &5049997349337379272
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52,10 +170,11 @@ MonoBehaviour:
   nextNode: {fileID: 0}
   text: Hi! This is my test dialogue.
   speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}
-  leftCharacter: {fileID: 0}
-  rightCharacter: {fileID: 0}
-  cgImage: {fileID: 0}
   showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 0
 --- !u!114 &5560857549886182683
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71,10 +190,11 @@ MonoBehaviour:
   nextNode: {fileID: 0}
   text: So, purple day we're having?
   speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}
-  leftCharacter: {fileID: 0}
-  rightCharacter: {fileID: 0}
-  cgImage: {fileID: 0}
   showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 0
 --- !u!114 &7409031254167560983
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87,10 +207,69 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
   m_Name: DialogueLineNode
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
-  nextNode: {fileID: 11400000, guid: 50a9e7c13452fae4089570ea06c2836e, type: 2}
+  nextNode: {fileID: 8688610338557030304}
   text: Not cool, friend. Not cool.
   speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}
-  leftCharacter: {fileID: 0}
-  rightCharacter: {fileID: 0}
-  cgImage: {fileID: 0}
   showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 0
+--- !u!114 &8071894231022839573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59559c9f43b9c2e4e8a41e7d605e814e, type: 3}
+  m_Name: DialogueChoiceNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueChoiceNode
+  nextNode: {fileID: 0}
+  choices:
+  - text: No
+    nextNode: {fileID: 8549290744318397877}
+  - text: Yes
+    nextNode: {fileID: -7084755600913011325}
+--- !u!114 &8549290744318397877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
+  m_Name: DialogueLineNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
+  nextNode: {fileID: 0}
+  text: Your loss.
+  speaker: {fileID: 11400000, guid: 855afa10f22b5534183104fc15888a75, type: 2}
+  showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 0
+  hideRightSpeaker: 1
+--- !u!114 &8688610338557030304
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237789b3bb0add94f937e26be88c008b, type: 3}
+  m_Name: DialogueLineNode
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueLineNode
+  nextNode: {fileID: 0}
+  text: So, mind if I move over here?
+  speaker: {fileID: 11400000, guid: b65b3240ebb601148a1f9eec8c17a1d6, type: 2}
+  showCG: 0
+  cgImage: {fileID: 0}
+  hideCG: 0
+  hideLeftSpeaker: 1
+  hideRightSpeaker: 0

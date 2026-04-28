@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: Speaker Test
   m_EditorClassIdentifier: Assembly-CSharp::SpeakerData
   speakerName: Test
+  portrait: {fileID: 21300000, guid: 0cc90a04617edc240bc2a697b90743e0, type: 3}
+  side: 0

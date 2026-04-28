@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueChoiceNode
   nextNode: {fileID: 0}
   choices:
-  - text: Yes
-    nextNode: {fileID: -8618520133041219941, guid: 77783efd546626a4480f4ebe6c5a8a52, type: 2}
   - text: No
     nextNode: {fileID: 7409031254167560983, guid: 77783efd546626a4480f4ebe6c5a8a52, type: 2}
+  - text: Yes
+    nextNode: {fileID: -8618520133041219941, guid: 77783efd546626a4480f4ebe6c5a8a52, type: 2}

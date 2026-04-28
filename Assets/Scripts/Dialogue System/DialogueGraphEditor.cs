@@ -18,6 +18,16 @@ public class DialogueGraphEditor : Editor
             graph.CreateNode<DialogueLineNode>();
         }
 
+        if (GUILayout.Button("Add Choice Node"))
+        {
+            graph.CreateNode<DialogueChoiceNode>();
+        }
+
+        if (GUILayout.Button("Add Event Node"))
+        {
+            graph.CreateNode<DialogueEventNode>();
+        }
+
         if (GUILayout.Button("Add End Node"))
         {
             graph.CreateNode<DialogueEndNode>();

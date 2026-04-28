@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEditor;
 
 [CreateAssetMenu(menuName = "Dialogue/Graph")]
 public class DialogueGraph : ScriptableObject

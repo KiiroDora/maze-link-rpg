@@ -1,12 +1,16 @@
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "Dialogue/Nodes/Line")]
+[CreateAssetMenu(menuName = "Dialogue/Line Node")]
 public class DialogueLineNode : DialogueNode
 {
     [TextArea] public string text;
-    public SpeakerData speaker;
-    public Sprite leftCharacter;
-    public Sprite rightCharacter;
-    public Sprite cgImage;
+    public DialogueSpeaker speaker;
+
     public bool showCG;
+    public Sprite cgImage;
+
+    public bool hideCG;
+
+    public bool hideLeftSpeaker;
+    public bool hideRightSpeaker;
 }

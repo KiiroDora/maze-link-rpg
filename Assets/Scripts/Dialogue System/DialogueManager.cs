@@ -7,6 +7,7 @@ public class DialogueManager : MonoBehaviour
     public GameObject dialogueUI;
     public TMP_Text dialogueText;
     public TMP_Text speakerText;
+    public GameObject speakerPanel;
 
     public GameObject choicePanel;
     public Transform choiceContainer;
@@ -26,6 +27,8 @@ public class DialogueManager : MonoBehaviour
 
     PlayerMovement playerMovement;
     PlayerInteraction playerInteraction;
+
+    public DialogueViewController viewController;
 
     public static DialogueManager instance;
 
@@ -124,11 +127,41 @@ public class DialogueManager : MonoBehaviour
                 StopCoroutine(typingCoroutine);
             }
 
-            speakerText.text = lineNode.speaker != null ? lineNode.speaker.speakerName : "";
-            if (lineNode.showCG)
+            if (lineNode.speaker != null)
             {
-                // placeholder for CG system
+                speakerText.text = lineNode.speaker.speakerName;
+                speakerPanel.SetActive(true);
             }
+            else
+            {
+                speakerText.text = "";
+                speakerPanel.SetActive(false);
+            }
+
+            if (lineNode.hideLeftSpeaker)
+            {
+                viewController.leftPortrait.gameObject.SetActive(false);
+            }
+
+            if (lineNode.hideRightSpeaker)
+            {
+                viewController.rightPortrait.gameObject.SetActive(false);
+            }
+
+            if (lineNode.speaker != null)
+            {
+                viewController.ShowSpeaker(lineNode.speaker);
+            }
+
+            if (lineNode.hideCG)
+            {
+                viewController.HideCG();
+            }
+            else if (lineNode.showCG)
+            {
+                viewController.ShowCG(lineNode.cgImage);
+            }
+
             typingCoroutine = StartCoroutine(TypeText(lineNode.text));
         }
 
@@ -140,6 +173,20 @@ public class DialogueManager : MonoBehaviour
             }
 
             ShowChoices(choiceNode);
+        }
+
+        else if (node is DialogueEventNode eventNode)
+        {
+            if (eventNode.dialogueEvent != null)
+            {
+                eventNode.dialogueEvent.Execute();
+            }
+            else
+            {
+                Debug.Log("Event is null.");
+            }
+
+            Proceed();
         }
 
         else if (node is DialogueEndNode)
@@ -182,7 +229,26 @@ public class DialogueManager : MonoBehaviour
         HideChoices();
 
         waitingForChoice = false;
-        currentIndex = currentGraph.nodes.IndexOf(choice.nextNode);
+
+        if (choice.nextNode != null)
+        {
+            int nextIndex = currentGraph.nodes.IndexOf(choice.nextNode);
+
+            if (nextIndex != -1)
+            {
+                currentIndex = nextIndex;
+            }
+            else
+            {
+                EndDialogue();
+                return;
+            }
+        }
+        else
+        {
+            EndDialogue();
+            return;
+        }
 
         ProcessNode();
     }
@@ -226,16 +292,31 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        if (currentGraph.nodes[currentIndex].nextNode is DialogueEndNode)
+        DialogueNode currentNode = currentGraph.nodes[currentIndex];
+
+        if (currentNode.nextNode != null)
         {
-            EndDialogue();
+            int nextIndex = currentGraph.nodes.IndexOf(currentNode.nextNode);
+
+            if (nextIndex != -1)
+            {
+                currentIndex = nextIndex;
+            }
+            else
+            {
+                EndDialogue();
+                return;
+            }
+        }
+        else
+        {
+            currentIndex++;
         }
 
-        currentIndex++;
         ProcessNode();
     }
 
-    void EndDialogue()
+    public void EndDialogue()
     {
         // restore player movement and interactions
         if (playerMovement != null)
@@ -247,6 +328,10 @@ public class DialogueManager : MonoBehaviour
         {
             playerInteraction.enabled = true;
         }
+
+        viewController.HideCG();
+        viewController.leftPortrait.gameObject.SetActive(false);
+        viewController.rightPortrait.gameObject.SetActive(false);
 
         Time.timeScale = 1f;
 
