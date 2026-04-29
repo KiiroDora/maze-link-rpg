@@ -90,7 +90,7 @@ public class PromptManager : MonoBehaviour
                 TapPrompt tap = Instantiate(tapPrefab, promptContainer);  // create gameobject for the prompt circle
 
                 // initialize the prompt circle with position and timing
-                tap.Initialize(node.position, node.duration, (hit) =>
+                tap.Initialize(node.position, node.duration, (hit, _) =>
                 {
                     activePrompts.Remove(tap);  // remove finished prompts from the list
                     resolvedPromptCount++;  // increment resolvedPrompt count
@@ -104,7 +104,7 @@ public class PromptManager : MonoBehaviour
                 SlidePrompt slide = Instantiate(slidePrefab, promptContainer);
 
                 // also include end position for slide
-                slide.Initialize(node.position, node.endPosition, node.duration, (hit) =>
+                slide.Initialize(node.position, node.endPosition, node.duration, (hit, _) =>
                 {
                     activePrompts.Remove(slide);
                     resolvedPromptCount++;
@@ -118,7 +118,7 @@ public class PromptManager : MonoBehaviour
                 SpinPrompt spin = Instantiate(spinPrefab, promptContainer);
 
                 // include spin duration for spin
-                spin.Initialize(node.position, node.requiredSpin, node.duration, (hit) =>
+                spin.Initialize(node.position, node.requiredSpin, node.duration, (hit, _) =>
                 {
                     activePrompts.Remove(spin);
                     resolvedPromptCount++;

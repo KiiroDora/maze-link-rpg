@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: KILLPATTERN
   m_EditorClassIdentifier: Assembly-CSharp::ActionPromptData
   nodes:
-  - type: 0
-    position: {x: 500, y: 200}
+  - type: 1
+    position: {x: 400, y: 0}
     spawnTime: 1
     duration: 1
     basePower: 1000

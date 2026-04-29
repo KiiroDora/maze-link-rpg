@@ -773,6 +773,9 @@ MonoBehaviour:
   container: {fileID: 1267599992}
   promptSpawnPoint: {fileID: 132301183}
   targetPoint: {fileID: 1567228330}
+  leftColor: {r: 0.51898193, g: 0, b: 1, a: 1}
+  rightColor: {r: 0.5108304, g: 1, b: 0, a: 1}
+  balloonColor: {r: 1, g: 0.9646164, b: 0, a: 1}
 --- !u!1 &259894715
 GameObject:
   m_ObjectHideFlags: 0
@@ -1385,6 +1388,8 @@ MonoBehaviour:
   playerHUD: {fileID: 932766956}
   enemyHUDPrefab: {fileID: -7509172793475168797, guid: 8774a4a927295cb4ca3edf40c2413dae, type: 3}
   enemyHUDContainer: {fileID: 608195338}
+  floatingTextPrefab: {fileID: 6407196301766392491, guid: f9954bdf371f387488b5c84a2ea2a42a, type: 3}
+  floatingTextContainer: {fileID: 1267599992}
   targetUIPrefab: {fileID: 1230858047707354193, guid: cbfacc6990745cd4580cdd5e969c98a0, type: 3}
   targetUIContainer: {fileID: 608195338}
 --- !u!114 &347088752

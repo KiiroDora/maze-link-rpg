@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class GuardPromptManager : MonoBehaviour
 {
@@ -12,6 +13,10 @@ public class GuardPromptManager : MonoBehaviour
     public RectTransform targetPoint;  // the target circle on the left
 
     List<GuardPrompt> activePrompts = new List<GuardPrompt>();
+
+    public Color leftColor;
+    public Color rightColor;
+    public Color balloonColor;
 
     public static GuardPromptManager instance;
 
@@ -28,15 +33,31 @@ public class GuardPromptManager : MonoBehaviour
     {
         if (Input.GetMouseButtonDown(0))
         {
-            HandleInput();
+            HandleInput(true);
+        }
+
+        if (Input.GetMouseButtonDown(1))
+        {
+            HandleInput(false);
         }
     }
 
-    void HandleInput()
+    void HandleInput(bool isLeftClick)
     {
         if (activePrompts.Count == 0)  // failsafe
         {
             return; 
+        }
+
+        foreach (var prompt in activePrompts)
+        {
+            if (prompt.node.type == GuardNodeType.BALLOON)  // check for balloon
+            {
+                if (prompt.HandleBalloonInput())  // handles input and returns
+                {
+                    return;  
+                }
+            }
         }
 
         GuardPrompt closestCircle = null;
@@ -44,18 +65,20 @@ public class GuardPromptManager : MonoBehaviour
 
         foreach (var prompt in activePrompts)  // find the prompt circle closest to the target circle
         {
-            float delta = prompt.GetDeltaToHit();
-
-            float inputWindow = prompt.duration * 0.18f;  // time window where the prompt is interactable
-
-            if (delta > inputWindow)
+            if (!prompt.AcceptsInput(isLeftClick))  // filter type
             {
                 continue;
             }
 
+            float delta = prompt.GetDeltaToHit();
+            float inputWindow = prompt.duration * 0.18f;  // time window where the prompt is interactable
+
+            if (delta > inputWindow)
+                continue;
+
             if (delta < closestDelta)
             {
-                closestDelta = delta;  // current prompt duration absolute difference with timer
+                closestDelta = delta;
                 closestCircle = prompt;
             }
         }
@@ -130,11 +153,27 @@ public class GuardPromptManager : MonoBehaviour
     void SpawnPrompt(GuardNode node, System.Action<SkillPrompt.PromptHitType> onNodeResolved)
     {
         GuardPrompt prompt = Instantiate(guardPrefab, container);
+        Image image = prompt.GetComponentInChildren<Image>();
+
+        switch (node.type)
+        {
+            case GuardNodeType.LEFT:
+                image.color = leftColor;
+                break;
+            case GuardNodeType.RIGHT:
+                image.color = rightColor;
+                break;
+            case GuardNodeType.BALLOON:
+                image.color = balloonColor;
+                break;
+            default:
+                break;
+        }
 
         Vector2 startPos = promptSpawnPoint.anchoredPosition;  // rightmost side of screen
         Vector2 targetPos = targetPoint.anchoredPosition; // target circle position
 
-        prompt.Initialize(startPos, targetPos, node.duration, (hit) =>
+        prompt.Initialize(startPos, targetPos, node, (hit, value) =>
         {
             activePrompts.Remove(prompt);  // remove the prompt from list of active prompts when hit
             onNodeResolved?.Invoke(hit);  // invoke the prompt resolution with hit result

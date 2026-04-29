@@ -13,6 +13,17 @@ public class GuardNode
 {
     public float spawnTime;
     public float duration = 0.5f;  // the time window for interaction
-
+    public int requiredHits;  // only for balloon
+    
     public int basePower = 1;  // base damage/heal/effectiveness of enemy attack
+
+    public GuardNodeType type;
+}
+
+public enum GuardNodeType
+{
+    ANY,
+    LEFT,
+    RIGHT,
+    BALLOON
 }

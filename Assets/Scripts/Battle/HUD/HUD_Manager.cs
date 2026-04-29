@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HUD_Manager : MonoBehaviour
 {
@@ -8,6 +10,9 @@ public class HUD_Manager : MonoBehaviour
     public PlayerHUD playerHUD;
     public EnemyHUD enemyHUDPrefab;
     public Transform enemyHUDContainer;
+
+    public GameObject floatingTextPrefab;
+    public Transform floatingTextContainer;
 
     public TargetUI targetUIPrefab;
     public Transform targetUIContainer;
@@ -73,6 +78,41 @@ public class HUD_Manager : MonoBehaviour
         {
             Destroy(ui.gameObject);
             targetUIMap.Remove(enemy);
+        }
+    }
+
+    public void SpawnDamageText(BaseBattleUnit target, int value, bool isMiss = false, bool isHeal = false)
+    {
+        GameObject obj = Instantiate(floatingTextPrefab, floatingTextContainer);
+
+        Vector3 screenPos;
+        if (target.isPlayer)
+        {
+            screenPos = playerHUD.hpText.transform.position;    
+        }
+        else 
+        {
+            screenPos = mainCamera.WorldToScreenPoint(target.GetGameObject().transform.position);
+        }
+
+        obj.transform.position = screenPos;
+
+        var text = obj.GetComponent<FloatingText>();
+
+        if (isMiss) 
+        {
+            if (target.isPlayer)
+            {
+                text.Initialize("GUARD", isMiss:true);
+            }
+            else 
+            {
+                text.Initialize("MISS", isMiss:true);
+            }
+        }
+        else 
+        {
+            text.Initialize(value.ToString(), isHeal); 
         }
     }
 }

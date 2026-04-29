@@ -51,11 +51,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GuardPrompt
   duration: 0
   timer: 0
+  showResultText: 0
+  floatingTextPrefab: {fileID: 0}
   resolved: 0
   rect: {fileID: 0}
-  speed: 0
   spawnPosition: {x: 0, y: 0}
   targetPosition: {x: 0, y: 0}
+  node:
+    spawnTime: 0
+    duration: 0.5
+    requiredHits: 0
+    basePower: 1
+    type: 0
 --- !u!1 &5511051037803250758
 GameObject:
   m_ObjectHideFlags: 0
@@ -114,7 +121,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.7509433, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

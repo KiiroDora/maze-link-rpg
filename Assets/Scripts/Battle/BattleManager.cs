@@ -182,6 +182,7 @@ public class BattleManager : MonoBehaviour
                             if (hit == SkillPrompt.PromptHitType.PERFECT)  // if node is a perfect, skip the rest
                             {
                                 Debug.Log("PERFECT");
+                                HUD_Manager.instance.SpawnDamageText(action.target, 0, isMiss:true);
                                 return; 
                             }
 
@@ -193,12 +194,14 @@ public class BattleManager : MonoBehaviour
                                     int baseDamageMultiplier = action.attacker.CalculateDamageMultiplier(action.target);
                                     int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
                                     action.target.TakeDamage(finalDamage);
+                                    HUD_Manager.instance.SpawnDamageText(action.target, finalDamage);  // TODO: modify to fit position
                                     break;
 
                                 case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
                                     int healAmount = Mathf.RoundToInt(action.attacker.intel * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
                                     action.target.hp = Mathf.Min(action.target.hp + healAmount, action.target.maxhp);
                                     action.target.OnHPChanged?.Invoke();
+                                    HUD_Manager.instance.SpawnDamageText(action.target, healAmount, isHeal:true);  // TODO: modify to fit position
                                     break;
                             }
                         },
@@ -526,8 +529,14 @@ public class BattleManager : MonoBehaviour
                 {
                     if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
                     {
-                        Debug.Log("MISS!");
-                        return; 
+                        foreach (var t in targets)
+                        {
+                            if (t != null) 
+                            {
+                                HUD_Manager.instance.SpawnDamageText(t, 0, isMiss:true);
+                            }
+                        }
+                        return;
                     }
 
                     float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
@@ -544,11 +553,13 @@ public class BattleManager : MonoBehaviour
                                 int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
                                 int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
                                 t.TakeDamage(finalDamage);
+                                HUD_Manager.instance.SpawnDamageText(t, finalDamage);
                                 break;
 
                             case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
                                 int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
                                 t.HealDamage(healAmount);
+                                HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
                                 break;
                         }
                     }

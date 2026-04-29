@@ -7,7 +7,7 @@ public class TapPrompt : SkillPrompt
     public RectTransform circleRect;  // the actual clickable circle part
     public RectTransform approachCircle;  // the larger circle that shrinks onto the main circle
 
-    public Action<PromptHitType> callback;
+    public Action<PromptHitType, int> callback;
 
     bool resolved = false;  // bool to prevent double clicking
 
@@ -17,7 +17,7 @@ public class TapPrompt : SkillPrompt
         circleRect = GetComponent<RectTransform>();
     }
 
-    public void Initialize(Vector2 position, float time, Action<PromptHitType> onHit)
+    public void Initialize(Vector2 position, float time, Action<PromptHitType, int> onHit)
     {
         circleRect.anchoredPosition = position;  // set position of circle according to the data
 
@@ -42,7 +42,7 @@ public class TapPrompt : SkillPrompt
 
         if (timer >= duration && !resolved)  // destroy the object and count as miss if it times out while still not resolved
         {
-            callback?.Invoke(PromptHitType.MISS);
+            callback?.Invoke(PromptHitType.MISS, 0);
             Destroy(gameObject);
         }
     }
@@ -60,17 +60,17 @@ public class TapPrompt : SkillPrompt
 
         if (delta < 0.1f)  // ideal click timing
         {
-            callback(PromptHitType.PERFECT); 
+            callback(PromptHitType.PERFECT, 0); 
         }
 
         else if (delta < 0.35f)  // a bit slower
         {
-            callback(PromptHitType.GOOD);
+            callback(PromptHitType.GOOD, 0);
         }
 
         else  // missed timing
         {
-            callback(PromptHitType.MISS);
+            callback(PromptHitType.MISS, 0);
         }
 
         Destroy(gameObject);  // once the hit type is decided, we don't need this object anymore so they are destroyed

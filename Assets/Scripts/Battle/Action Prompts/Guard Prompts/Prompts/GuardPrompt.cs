@@ -4,7 +4,7 @@ using System;
 
 public class GuardPrompt : SkillPrompt
 {
-    public Action<PromptHitType> callback;
+    public Action<PromptHitType, int> callback;
     public bool resolved;
 
     public RectTransform rect;
@@ -13,17 +13,24 @@ public class GuardPrompt : SkillPrompt
     public Vector2 spawnPosition; 
     public Vector2 targetPosition;  // target circle position
 
+    int currentHits = 0;
+    bool balloonStarted = false;
 
-    public void Initialize(Vector2 startPos, Vector2 targetPos, float time, Action<PromptHitType> onHit)
+    public GuardNode node;
+
+
+    public void Initialize(Vector2 startPos, Vector2 targetPos, GuardNode nodeData, Action<PromptHitType, int> onHit)
     {
         rect = GetComponent<RectTransform>();
 
         spawnPosition = startPos;
         targetPosition = targetPos;
 
-        rect.anchoredPosition = spawnPosition;  // initialize prompt circle position
+        rect.anchoredPosition = spawnPosition;
 
-        duration = time;
+        node = nodeData;
+
+        duration = node.duration;
         callback = onHit;
 
         timer = 0f;
@@ -47,6 +54,28 @@ public class GuardPrompt : SkillPrompt
         if (resolved)  // do not proceed if the prompt pattern is resolved
         {
             return; 
+        }
+
+        if (node.type == GuardNodeType.BALLOON)
+        {
+            timer += Time.deltaTime;
+
+            if (timer >= duration)
+            {
+                float ratio = (float)currentHits / node.requiredHits;
+
+                if (ratio >= 0.5f)
+                {
+                    Resolve(PromptHitType.GOOD);
+                }
+                    
+                else
+                {
+                    Resolve(PromptHitType.MISS);                    
+                }
+            }
+
+            return;  // we skip the movement code if it's a balloon
         }
 
         timer += Time.deltaTime;  // increment time for timer
@@ -74,7 +103,52 @@ public class GuardPrompt : SkillPrompt
         }
 
         resolved = true;
-        callback?.Invoke(hit);
+        callback?.Invoke(hit, 0);
         Destroy(gameObject);
+    }
+
+    public bool HandleBalloonInput()
+    {
+        if (node.type != GuardNodeType.BALLOON || resolved)
+        {
+            return false;
+        }
+
+        if (!balloonStarted)
+        {
+            balloonStarted = true;
+            // TODO: display hit counter
+        }
+
+        currentHits++;
+
+        // TODO: update UI here
+
+        if (currentHits >= node.requiredHits)
+        {
+            Resolve(PromptHitType.PERFECT);
+        }
+
+        return true;
+    }
+
+    public bool AcceptsInput(bool isLeftClick)
+    {
+        switch (node.type)
+        {
+            case GuardNodeType.LEFT:
+                return isLeftClick;
+
+            case GuardNodeType.RIGHT:
+                return !isLeftClick;
+
+            case GuardNodeType.ANY:
+                return true;
+
+            case GuardNodeType.BALLOON:
+                return true;
+        }
+
+        return false;
     }
 }

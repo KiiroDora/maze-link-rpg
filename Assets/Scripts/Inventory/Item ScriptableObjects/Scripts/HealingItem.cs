@@ -12,6 +12,7 @@ public class HealingItem : Item
         if (BattleManager.instance != null)  // if in battle
         {
             BattleManager.instance.playerUnit.HealDamage(healAmount);
+            HUD_Manager.instance.SpawnDamageText(BattleManager.instance.playerUnit, healAmount, isHeal:true);
         }
         else
         {
