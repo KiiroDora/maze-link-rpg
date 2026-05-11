@@ -52,7 +52,10 @@ public class SaveSystem : MonoBehaviour
                 if (mb is ISaveable saveable) 
                 {
                     SaveEntry entry = saveFile.saveEntries.Find(entry => entry.UID == saveable.UID);
-                    saveable.LoadState(entry.jsonData);
+                    if (entry.jsonData != null) 
+                    {
+                        saveable.LoadState(entry.jsonData); 
+                    }
                 }
             }
 

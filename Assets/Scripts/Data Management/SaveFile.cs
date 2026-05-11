@@ -3,7 +3,7 @@ using System.Collections.Generic;
 [System.Serializable]
 public class SaveFile
 {
-    public List<SaveEntry> saveEntries;
+    public List<SaveEntry> saveEntries = new();
 }
 
 [System.Serializable]

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class InventoryManager : MonoBehaviour
+public class InventoryManager : MonoBehaviour, ISaveable
 {
     public static InventoryManager instance;
 
@@ -89,4 +89,27 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
+    #region SAVE
+    struct InventorySaveData
+    {
+        public List<InventorySlot> inventory;
+    }
+
+    string ISaveable.UID => "Inventory";
+    
+    object ISaveable.CaptureState()
+    {
+        return new InventorySaveData
+        {
+            inventory = inventory
+        };
+    }
+
+    void ISaveable.LoadState(string state)
+    {
+        InventorySaveData save = JsonUtility.FromJson<InventorySaveData>(state);
+        inventory.Clear();
+        inventory = save.inventory;
+    }
+    #endregion
 }

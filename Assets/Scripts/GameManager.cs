@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class GameManager : MonoBehaviour
+public class GameManager : MonoBehaviour, ISaveable
 {
     // overworld reload data
     public string returnSceneName;
@@ -62,4 +62,51 @@ public class GameManager : MonoBehaviour
     {
         invincibilityTimer = encounterInvincibilityTime;
     }
+
+
+    #region SAVE
+    public struct PlayerSaveData
+    {
+        public int level;
+        public int maxhp, hp, maxsp, sp, str, con, intel, res;
+        public List<SkillData> knownSkills;
+        public List<SkillData> equippedSkills;
+    }
+
+    string ISaveable.UID => "Player";
+
+    object ISaveable.CaptureState()
+    {
+        return new PlayerSaveData
+        {
+            level = playerData.level,
+            maxhp = playerData.maxhp,
+            hp = playerData.hp,
+            maxsp = playerData.maxsp,
+            sp = playerData.sp,
+            str = playerData.str,
+            con = playerData.con,
+            intel = playerData.intel,
+            res = playerData.res,
+            knownSkills = playerData.knownSkills,
+            equippedSkills = playerData.equippedSkills
+        };
+    }
+
+    void ISaveable.LoadState(string state)
+    {
+        PlayerSaveData save = JsonUtility.FromJson<PlayerSaveData>(state);
+        playerData.level = save.level;
+        playerData.maxhp = save.maxhp;
+        playerData.hp = save.hp;
+        playerData.maxsp = save.maxsp;
+        playerData.sp = save.sp;
+        playerData.str = save.str;
+        playerData.con = save.con;
+        playerData.intel = save.intel;
+        playerData.res = save.res;
+        playerData.knownSkills = save.knownSkills;
+        playerData.equippedSkills = save.equippedSkills;
+    }
+    #endregion
 }

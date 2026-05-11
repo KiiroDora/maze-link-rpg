@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using Mono.Cecil;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, ESCAPE};
 public enum PlayerActionType {NONE, SKILL, ITEM, RUN};

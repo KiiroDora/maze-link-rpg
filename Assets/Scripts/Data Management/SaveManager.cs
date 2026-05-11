@@ -3,7 +3,7 @@ using UnityEngine;
 public class SaveManager : MonoBehaviour
 {
     public SaveSystem saveSystem;
-    private string saveFileName = "saveData.sav";
+    private readonly string saveFileName = "saveData.sav";
 
 
     public void Save()
