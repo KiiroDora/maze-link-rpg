@@ -9,7 +9,13 @@ public class GameManager : MonoBehaviour, ISaveable
     public Vector3 returnPosition;
     public bool hasReturnPosition = false;
 
-    public PlayerUnit playerData;
+    // player movement and interaction scripts
+    PlayerMovement playerMovement;
+    PlayerInteraction playerInteraction;
+
+    // battle data
+    public ScriptablePlayerUnit playerScriptableObject;
+    public PlayerUnitData playerData;
     public Encounter pendingEncounter;
 
     // set of defeated enemies on the overworld
@@ -36,12 +42,28 @@ public class GameManager : MonoBehaviour, ISaveable
         }
     }
 
+    void Start()
+    {
+        if (playerData == null)  // create new data from scriptable object if null
+        {
+            Debug.Log("Making new player");
+            playerData = new PlayerUnitData(playerScriptableObject);
+        }
+
+        playerMovement = FindFirstObjectByType<PlayerMovement>();
+        playerInteraction = FindFirstObjectByType<PlayerInteraction>();
+    }
+
     void Update()
     {
         if (invincibilityTimer > 0f)
         {
             invincibilityTimer -= Time.deltaTime;
         }
+
+        // TODO: debug, remove later
+        if(Input.GetKeyDown(KeyCode.K)) { GetComponent<SaveManager>().Save(); }
+        if(Input.GetKeyDown(KeyCode.L)) { GetComponent<SaveManager>().Load(); }
     }
 
     public void LockCursor()
@@ -56,6 +78,40 @@ public class GameManager : MonoBehaviour, ISaveable
         // Locks cursor
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+    }
+
+    public void EnterMenuMode()
+    {
+        Time.timeScale = 0f;
+        UnlockCursor();
+
+        // stop player movement and interactions
+        if (playerMovement != null) 
+        {
+            playerMovement.enabled = false;
+        }
+
+        if (playerInteraction != null)
+        {
+            playerInteraction.enabled = false;
+        }
+    }
+
+    public void ExitMenuMode()
+    {
+        // restore player movement and interactions
+        if (playerMovement != null)
+        {
+            playerMovement.enabled = true;
+        }
+
+        if (playerInteraction != null)
+        {
+            playerInteraction.enabled = true;
+        }
+
+        LockCursor();
+        Time.timeScale = 1f;
     }
 
     public void StartInvincibility()

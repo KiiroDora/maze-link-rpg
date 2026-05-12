@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class BaseBattleUnit
 {
-    public BaseUnit baseData;  // BaseUnit data to receive from
+    public object baseData;  // BaseUnit data to receive from
 
     public string unitName;
     public int level;
@@ -115,24 +115,55 @@ public class BaseBattleUnit
         // TODO: add new enemy action types
     }
 
-    public BaseBattleUnit(BaseUnit data)  // for creating a BaseBattleUnit out of the BaseUnit data
+    public PlayerUnitData GetUpdatedPlayerData()
+    {
+        if (isPlayer)
+        {
+            PlayerUnitData data = new()
+            {
+                name = unitName,
+
+                level = level,
+                maxhp = maxhp,
+                hp = hp,
+                str = str,
+                con = con,
+                intel = intel,
+                res = res,
+                maxsp = maxsp,
+                sp = 0,
+                
+                knownSkills = knownSkills,
+                equippedSkills = equippedSkills
+            };
+
+            return data;
+        }
+        else
+        {
+            Debug.Log("Not a player.");
+            return null;
+        }
+    }
+
+    public BaseBattleUnit(object data)  // for creating a BaseBattleUnit out of the BaseUnit data
     {
         baseData = data;
 
-        unitName = data.name;
-        level = data.level;
-        maxhp = data.maxhp;
-        hp = data.maxhp;
-        str = data.str;
-        con = data.con;
-        intel = data.intel;
-        res = data.res;
-
-        if (data is PlayerUnit player)  // if the BaseUnit is PlayerUnit
+        if (data is PlayerUnitData player)  // if the BaseUnit is PlayerUnit and thus manages data via PlayerUnitData
         {
             isPlayer = true;
+
+            unitName = player.name;
+            level = player.level;
+            maxhp = player.maxhp;
+            hp = player.hp;
+            str = player.str;
+            con = player.con;
+            intel = player.intel;
+            res = player.res;
             maxsp = player.maxsp;
-            sp = player.maxsp;
+            sp = 5;
 
             knownSkills = player.knownSkills;
             equippedSkills = player.equippedSkills;
@@ -140,6 +171,16 @@ public class BaseBattleUnit
         else if (data is BaseEnemyUnit enemy)  // if the BaseUnit is EnemyUnit
         {
             isPlayer = false;
+
+            unitName = enemy.name;
+            level = enemy.level;
+            maxhp = enemy.maxhp;
+            hp = enemy.maxhp;
+            str = enemy.str;
+            con = enemy.con;
+            intel = enemy.intel;
+            res = enemy.res;
+
             enemySkills = enemy.enemySkills;
         }
     }

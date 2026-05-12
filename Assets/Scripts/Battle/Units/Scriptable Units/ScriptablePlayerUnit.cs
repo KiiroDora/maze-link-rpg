@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "New Player Unit", menuName = "Scriptable Units/Player Unit")]
-public class PlayerUnit : BaseUnit
+public class ScriptablePlayerUnit : BaseUnit
 {
     public int maxsp, sp;  // Skill points
     

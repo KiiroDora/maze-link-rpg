@@ -2,14 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, ESCAPE};
+public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, END};
 public enum PlayerActionType {NONE, SKILL, ITEM, RUN};
 public enum PlayerPhaseState {COMMAND, TARGET, WAITING};
 
 public class BattleManager : MonoBehaviour
 {
     // Data received from the ScriptableObjects
-    public PlayerUnit playerData;
+    public PlayerUnitData playerData;
     public Encounter encounter;
 
     // The classes used for battle
@@ -250,13 +250,12 @@ public class BattleManager : MonoBehaviour
 
     void ExitBattle(Encounter.EncounterResult result)
     {
-        // reset stats and stuff
-        GameManager.instance.playerData.hp = playerUnit.hp;
-        GameManager.instance.playerData.sp = 0;
+        // reset sp and update player data
+        GameManager.instance.playerData = playerUnit.GetUpdatedPlayerData();
         linkedSkills.Clear();
         playerPhaseState = PlayerPhaseState.COMMAND;
 
-        ChangeState(BattleState.ESCAPE);
+        ChangeState(BattleState.END);
         
         // set result
         encounter.encounterResult = result;

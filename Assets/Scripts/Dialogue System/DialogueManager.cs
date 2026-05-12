@@ -25,9 +25,6 @@ public class DialogueManager : MonoBehaviour
 
     Coroutine typingCoroutine;
 
-    PlayerMovement playerMovement;
-    PlayerInteraction playerInteraction;
-
     public DialogueViewController viewController;
 
     public static DialogueManager instance;
@@ -43,12 +40,6 @@ public class DialogueManager : MonoBehaviour
         {
             instance = this;
         }
-    }
-
-    void Start()
-    {
-        playerMovement = FindFirstObjectByType<PlayerMovement>();
-        playerInteraction = FindFirstObjectByType<PlayerInteraction>();
     }
 
     void Update()
@@ -78,23 +69,10 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        Time.timeScale = 0f;
-
         IsRunning = true;
         dialogueUI.SetActive(true);
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
-        // stop player movement and interactions
-        if (playerMovement != null) 
-        {
-            playerMovement.enabled = false;
-        }
-
-        if (playerInteraction != null)
-        {
-            playerInteraction.enabled = false;
-        }
+        
+        GameManager.instance.EnterMenuMode();
 
         currentGraph = graph;
         currentIndex = 0;
@@ -318,25 +296,12 @@ public class DialogueManager : MonoBehaviour
 
     public void EndDialogue()
     {
-        // restore player movement and interactions
-        if (playerMovement != null)
-        {
-            playerMovement.enabled = true;
-        }
-
-        if (playerInteraction != null)
-        {
-            playerInteraction.enabled = true;
-        }
-
         viewController.HideCG();
         viewController.leftPortrait.gameObject.SetActive(false);
         viewController.rightPortrait.gameObject.SetActive(false);
 
-        Time.timeScale = 1f;
+        GameManager.instance.ExitMenuMode();
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
         IsRunning = false;
         dialogueUI.SetActive(false);
         currentGraph = null;

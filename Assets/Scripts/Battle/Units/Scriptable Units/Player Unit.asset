@@ -25,6 +25,8 @@ MonoBehaviour:
   knownSkills:
   - {fileID: 11400000, guid: 2769dcee778f4d544b7c2b2dc41c7ea0, type: 2}
   - {fileID: 11400000, guid: 1e314da458e7cb746aa16782c9c03ffe, type: 2}
+  - {fileID: 11400000, guid: 132cebdac99321e45ad059bb99b11c8b, type: 2}
+  - {fileID: 11400000, guid: 268de2bed25555948bf7232fe16cb761, type: 2}
   equippedSkills:
   - {fileID: 11400000, guid: 2769dcee778f4d544b7c2b2dc41c7ea0, type: 2}
   - {fileID: 11400000, guid: 132cebdac99321e45ad059bb99b11c8b, type: 2}

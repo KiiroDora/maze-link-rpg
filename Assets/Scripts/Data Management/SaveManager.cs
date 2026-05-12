@@ -12,6 +12,10 @@ public class SaveManager : MonoBehaviour
         {
             Debug.Log("Saved Succesfully");
         }
+        else
+        {
+            Debug.Log("Something wrong happened during saving.");
+        }
     }
 
     public void Load()
@@ -19,6 +23,10 @@ public class SaveManager : MonoBehaviour
         if (saveSystem.LoadFromFile(saveFileName)) 
         {
             Debug.Log("Loaded Succesfully");
+        }
+        else
+        {
+            Debug.Log("Something wrong happened during loading.");
         }
     }
 }
