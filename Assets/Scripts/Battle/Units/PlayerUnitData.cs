@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 public class PlayerUnitData
@@ -28,5 +29,23 @@ public class PlayerUnitData
 
     public PlayerUnitData()
     {
+    }
+
+    public PlayerUnitData(GameManager.PlayerSaveData playerData)
+    {
+        name = playerData.name;
+
+        level = playerData.level;
+        maxhp = playerData.maxhp;
+        hp = playerData.maxhp;
+        maxsp = playerData.maxsp;
+        sp = playerData.sp;
+        str = playerData.str;
+        con = playerData.con;
+        intel = playerData.intel;
+        res = playerData.res;
+        
+        knownSkills = playerData.knownSkills;
+        equippedSkills = playerData.equippedSkills;
     }
 }

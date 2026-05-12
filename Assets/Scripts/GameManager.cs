@@ -21,12 +21,12 @@ public class GameManager : MonoBehaviour, ISaveable
     // set of defeated enemies on the overworld
     public HashSet<string> defeatedSpawners = new();
 
-    public static GameManager instance;
-
     // invincibility frames after player triggers a battle
     public float encounterInvincibilityTime = 2f;
     private float invincibilityTimer = 0f;
     public bool IsInvincible => invincibilityTimer > 0f;
+
+    public static GameManager instance;
 
 
     void Awake()
@@ -123,6 +123,7 @@ public class GameManager : MonoBehaviour, ISaveable
     #region SAVE
     public struct PlayerSaveData
     {
+        public string name;
         public int level;
         public int maxhp, hp, maxsp, sp, str, con, intel, res;
         public List<SkillData> knownSkills;
@@ -135,6 +136,8 @@ public class GameManager : MonoBehaviour, ISaveable
     {
         return new PlayerSaveData
         {
+            name = playerData.name,
+
             level = playerData.level,
             maxhp = playerData.maxhp,
             hp = playerData.hp,
@@ -144,6 +147,7 @@ public class GameManager : MonoBehaviour, ISaveable
             con = playerData.con,
             intel = playerData.intel,
             res = playerData.res,
+
             knownSkills = playerData.knownSkills,
             equippedSkills = playerData.equippedSkills
         };
@@ -152,17 +156,28 @@ public class GameManager : MonoBehaviour, ISaveable
     void ISaveable.LoadState(string state)
     {
         PlayerSaveData save = JsonUtility.FromJson<PlayerSaveData>(state);
-        playerData.level = save.level;
-        playerData.maxhp = save.maxhp;
-        playerData.hp = save.hp;
-        playerData.maxsp = save.maxsp;
-        playerData.sp = save.sp;
-        playerData.str = save.str;
-        playerData.con = save.con;
-        playerData.intel = save.intel;
-        playerData.res = save.res;
-        playerData.knownSkills = save.knownSkills;
-        playerData.equippedSkills = save.equippedSkills;
+
+        if (playerData == null)  // create new data from save if null
+        {
+            playerData = new PlayerUnitData(save);
+        }
+        else 
+        {
+            playerData.name = save.name;
+
+            playerData.level = save.level;
+            playerData.maxhp = save.maxhp;
+            playerData.hp = save.hp;
+            playerData.maxsp = save.maxsp;
+            playerData.sp = save.sp;
+            playerData.str = save.str;
+            playerData.con = save.con;
+            playerData.intel = save.intel;
+            playerData.res = save.res;
+            
+            playerData.knownSkills = save.knownSkills;
+            playerData.equippedSkills = save.equippedSkills;
+        }
     }
     #endregion
 }

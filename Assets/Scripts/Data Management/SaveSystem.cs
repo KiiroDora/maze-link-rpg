@@ -67,4 +67,10 @@ public class SaveSystem : MonoBehaviour
             return false;
         }
     }
+
+    public bool SaveFileExists(string fileName)
+    {
+        string path = Application.persistentDataPath + "/" + fileName;
+        return File.Exists(path);
+    }
 }
