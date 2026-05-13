@@ -1,5 +1,5 @@
-using System.Collections.Generic;
-using System.Linq;
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -19,6 +19,25 @@ public class SceneTransitionManager : MonoBehaviour
             instance = this;
             DontDestroyOnLoad(gameObject);
         }
+    }
+
+    public void LoadScene(string sceneName)  
+    {
+        SceneManager.LoadScene(sceneName);
+    }
+
+    // TODO: add animations, transitions etc.
+    public void LoadSceneWithCallback(string sceneName, Action callback)
+    {
+        StartCoroutine(LoadSceneAsyncCoroutine(sceneName, callback));
+    }
+
+    public IEnumerator LoadSceneAsyncCoroutine(string sceneName, Action callback)
+    {
+        var loading = SceneManager.LoadSceneAsync(sceneName);
+        yield return loading;
+
+        callback.Invoke();
     }
 
     public void EnterBattle(EncounterData encounterData, string enemyObjectID, Vector3 playerPosition)
