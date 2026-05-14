@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillName: Basic Attack Spin
   spCost: 5
+  description: Spin attack. One hit to all enemies.
   requiresPrompt: 1
   promptPattern: {fileID: 11400000, guid: a35dee2308690734e903dfe5b7bf17f9, type: 2}
   skillType: 0

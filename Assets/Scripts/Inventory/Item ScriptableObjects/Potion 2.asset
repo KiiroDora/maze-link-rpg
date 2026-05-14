@@ -15,4 +15,5 @@ MonoBehaviour:
   itemName: Potion II
   icon: {fileID: 0}
   maxStack: 99
+  description: A potent potion recipe that can patch up worse wounds. Heals 10 HP.
   healAmount: 10

@@ -35,8 +35,6 @@ public class SkillUIManager : MonoBehaviour
         skillMenuButton.interactable = false;
         
         BattleManager.instance.linkedSkills.Clear();  // initialize linked skill list
-        ClearLinkedButtonList();
-
         RefreshSkillButtons(skills);
     }
 

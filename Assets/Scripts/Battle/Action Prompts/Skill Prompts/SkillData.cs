@@ -7,6 +7,8 @@ public class SkillData : ScriptableObject
 
     public int spCost;
 
+    public string description;
+
     public bool requiresPrompt = true;
 
     public ActionPromptData promptPattern;

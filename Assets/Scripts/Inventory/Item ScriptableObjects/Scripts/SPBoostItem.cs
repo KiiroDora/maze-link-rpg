@@ -7,15 +7,15 @@ public class SPBoostItem : Item
 
     public override void Use()
     {
-        Debug.Log("SP boosted for " + spGainAmount);
-
         if (BattleManager.instance != null)  // if in battle
         {
+            Debug.Log("SP boosted for " + spGainAmount);
             BattleManager.instance.playerUnit.GainSP(spGainAmount);
         }
         else
         {
             Debug.Log("Cannot use in overworld");
+            InventoryManager.instance.AddItem(this);
         }
     }
 }

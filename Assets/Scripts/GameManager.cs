@@ -13,6 +13,12 @@ public class GameManager : MonoBehaviour, ISaveable
     PlayerMovement playerMovement;
     PlayerInteraction playerInteraction;
 
+    // overworld pause menu
+    public GameObject pauseMenu;
+
+    public bool isLocked = false;
+    public bool isMenuMode = false;
+
     // battle data
     public ScriptablePlayerUnit playerScriptableObject;
     public PlayerUnitData playerData;
@@ -62,26 +68,45 @@ public class GameManager : MonoBehaviour, ISaveable
         }
 
         // TODO: debug, remove later
-        if(Input.GetKeyDown(KeyCode.K)) { GetComponent<SaveManager>().Save(); }
-        if(Input.GetKeyDown(KeyCode.L)) { GetComponent<SaveManager>().Load(); }
+        if(Input.GetKeyDown(KeyCode.K)) { SaveManager.instance.Save(); }
+        if(Input.GetKeyDown(KeyCode.L)) { SaveManager.instance.Load(); }
+        // TODO: debug, rework into new input system later
+        if(Input.GetKeyDown(KeyCode.I)) 
+        {
+            pauseMenu.SetActive(!pauseMenu.activeSelf);
+            ToggleMenuMode();
+        }
     }
 
     public void LockCursor()
     {
-        // Locks cursor
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        isLocked = true;
     }
 
     public void UnlockCursor()
     {
-        // Locks cursor
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        isLocked = false;
+    }
+
+    public void ToggleCursor()
+    {
+        if (isLocked) 
+        { 
+            UnlockCursor(); 
+        } 
+        else 
+        { 
+            LockCursor(); 
+        }
     }
 
     public void EnterMenuMode()
     {
+        isMenuMode = true;
         Time.timeScale = 0f;
         UnlockCursor();
 
@@ -112,6 +137,19 @@ public class GameManager : MonoBehaviour, ISaveable
 
         LockCursor();
         Time.timeScale = 1f;
+        isMenuMode = false;
+    }
+
+    public void ToggleMenuMode()
+    {
+        if (isMenuMode) 
+        { 
+            ExitMenuMode(); 
+        } 
+        else 
+        { 
+            EnterMenuMode(); 
+        }
     }
 
     public void StartInvincibility()
@@ -128,6 +166,7 @@ public class GameManager : MonoBehaviour, ISaveable
         public int maxhp, hp, maxsp, sp, str, con, intel, res;
         public List<SkillData> knownSkills;
         public List<SkillData> equippedSkills;
+        public int maxEquippableSkills;
     }
 
     string ISaveable.UID => "Player";
@@ -149,7 +188,8 @@ public class GameManager : MonoBehaviour, ISaveable
             res = playerData.res,
 
             knownSkills = playerData.knownSkills,
-            equippedSkills = playerData.equippedSkills
+            equippedSkills = playerData.equippedSkills,
+            maxEquippableSkills = playerData.maxEquippableSkills
         };
     }
 
@@ -177,6 +217,7 @@ public class GameManager : MonoBehaviour, ISaveable
             
             playerData.knownSkills = save.knownSkills;
             playerData.equippedSkills = save.equippedSkills;
+            playerData.maxEquippableSkills = save.maxEquippableSkills;
         }
     }
     #endregion

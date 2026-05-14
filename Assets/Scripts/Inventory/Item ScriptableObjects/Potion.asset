@@ -15,4 +15,5 @@ MonoBehaviour:
   itemName: Potion
   icon: {fileID: 0}
   maxStack: 99
+  description: A topically applied medicine for minor wounds. Heals 5 HP.
   healAmount: 5

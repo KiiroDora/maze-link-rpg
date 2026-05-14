@@ -305,7 +305,7 @@ public class BattleManager : MonoBehaviour
         playerActionType = PlayerActionType.ITEM;
 
         SkillUIManager.instance.OnCancelPressed();
-        ItemUIManager.instance.ShowItems(InventoryManager.instance.inventory);
+        ItemUIManager.instance.ShowItemsBattle();
 
         yield return null;
     }
@@ -360,7 +360,9 @@ public class BattleManager : MonoBehaviour
     public void OnItemSelected(Item item)
     {
         if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND)
+        {
             return;
+        }
 
         playerPhaseState = PlayerPhaseState.WAITING;
 

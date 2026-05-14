@@ -15,4 +15,6 @@ MonoBehaviour:
   itemName: SP Booster
   icon: {fileID: 0}
   maxStack: 99
+  description: A stimulant that increases SP by 3.
+  restriction: 0
   spGainAmount: 3

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 
 public class PlayerUnitData
 {
@@ -8,6 +9,7 @@ public class PlayerUnitData
     public int maxhp, hp, maxsp, sp, str, con, intel, res;
     public List<SkillData> knownSkills;
     public List<SkillData> equippedSkills;
+    public int maxEquippableSkills;
 
     public PlayerUnitData(ScriptablePlayerUnit playerData)
     {
@@ -23,8 +25,9 @@ public class PlayerUnitData
         intel = playerData.intel;
         res = playerData.res;
         
-        knownSkills = playerData.knownSkills;
-        equippedSkills = playerData.equippedSkills;
+        knownSkills = new List<SkillData>(playerData.knownSkills);
+        equippedSkills = new List<SkillData>(playerData.equippedSkills);
+        maxEquippableSkills = playerData.maxEquippableSkills;
     }
 
     public PlayerUnitData()
@@ -45,7 +48,8 @@ public class PlayerUnitData
         intel = playerData.intel;
         res = playerData.res;
         
-        knownSkills = playerData.knownSkills;
-        equippedSkills = playerData.equippedSkills;
+        knownSkills = new List<SkillData>(playerData.knownSkills);
+        equippedSkills = new List<SkillData>(playerData.equippedSkills);
+        maxEquippableSkills = playerData.maxEquippableSkills;
     }
 }
