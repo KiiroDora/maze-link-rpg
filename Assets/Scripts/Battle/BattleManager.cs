@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, END};
@@ -325,6 +326,7 @@ public class BattleManager : MonoBehaviour
         }
 
         playerPhaseState = PlayerPhaseState.WAITING;
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
 
         StartCoroutine(PlayerRun());
     }
@@ -365,6 +367,7 @@ public class BattleManager : MonoBehaviour
         }
 
         playerPhaseState = PlayerPhaseState.WAITING;
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
 
         ItemUIManager.instance.Hide();
 
@@ -465,6 +468,7 @@ public class BattleManager : MonoBehaviour
     IEnumerator ExecuteSkillSequence()
     {
         playerPhaseState = PlayerPhaseState.WAITING;
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
 
         foreach (var queued in linkedSkills)
         {
@@ -485,6 +489,14 @@ public class BattleManager : MonoBehaviour
         }
 
         linkedSkills.Clear();
+
+        foreach (var t in enemyUnits.ToArray()) // enemies die after all pattern execute instead of the instance of damage being dealt
+        {
+            if (t.hp <= 0 && !t.isPlayer)
+            {
+                t.Die();
+            }
+        }
 
         if (battleState == BattleState.PLAYER)  // when the list ends, skip to enemy turn
         {
@@ -576,14 +588,6 @@ public class BattleManager : MonoBehaviour
         }
 
         yield return new WaitForSeconds(0.5f); // animations and shit go here
-
-        foreach (var t in targets) // enemies die after pattern executes instead of the instance of damage being dealt
-        {
-            if (t.hp <= 0 && !t.isPlayer)
-            {
-                t.Die();
-            }
-        }
 
         if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)
         {

@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public class SceneTransitionManager : MonoBehaviour
 {
     public static SceneTransitionManager instance;
+    public Action OnSceneLoaded;
 
 
     void Awake()
@@ -24,6 +25,7 @@ public class SceneTransitionManager : MonoBehaviour
     public void LoadScene(string sceneName)  
     {
         SceneManager.LoadScene(sceneName);
+        OnSceneLoaded?.Invoke();
     }
 
     // TODO: add animations, transitions etc.
@@ -37,7 +39,8 @@ public class SceneTransitionManager : MonoBehaviour
         var loading = SceneManager.LoadSceneAsync(sceneName);
         yield return loading;
 
-        callback.Invoke();
+        callback?.Invoke();
+        OnSceneLoaded?.Invoke();
     }
 
     public void EnterBattle(EncounterData encounterData, string enemyObjectID, Vector3 playerPosition)
@@ -54,7 +57,7 @@ public class SceneTransitionManager : MonoBehaviour
         GameManager.instance.returnPosition = playerPosition;
         GameManager.instance.hasReturnPosition = true;
 
-        SceneManager.LoadScene("BattleScene");
+        LoadSceneWithCallback("BattleScene", null);
     }
 
     public void ExitBattle()
@@ -88,7 +91,7 @@ public class SceneTransitionManager : MonoBehaviour
             break;                                    
         }
 
-        SceneManager.LoadScene(GameManager.instance.returnSceneName);
+        LoadSceneWithCallback(GameManager.instance.returnSceneName, null);
 
         GameManager.instance.encounterInvincibilityTime = 2f;
         GameManager.instance.StartInvincibility();

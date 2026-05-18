@@ -46,18 +46,6 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    public void LoadInScene(string scenename)
-    {
-        StartCoroutine(LoadSceneCoroutine(scenename));
-    }
-
-    public IEnumerator LoadSceneCoroutine(string scenename)
-    {
-        var loading = SceneManager.LoadSceneAsync(scenename);  // TODO: will receive scenename from load
-        yield return loading;
-        Load();
-    }
-
     public bool CheckSaveFileExists()
     {
         return saveSystem.SaveFileExists(saveFileName);

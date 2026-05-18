@@ -13,7 +13,7 @@ public class PlayerUnitData
 
     public PlayerUnitData(ScriptablePlayerUnit playerData)
     {
-        name = playerData.name;
+        name = playerData.unitName;
 
         level = playerData.level;
         maxhp = playerData.maxhp;

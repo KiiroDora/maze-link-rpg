@@ -7,12 +7,11 @@ public class MainMenuManager : MonoBehaviour
 {
     public GameObject loadButtonPrefab;
     public GameObject buttonContainer;
-    public SaveManager saveManager;
     public string startingSceneName = "MazeScene";
 
     void Start()
     {
-        if (saveManager.CheckSaveFileExists())
+        if (SaveManager.instance.CheckSaveFileExists())
         {
             GameObject loadButton = Instantiate(loadButtonPrefab, buttonContainer.transform);
 
@@ -23,12 +22,15 @@ public class MainMenuManager : MonoBehaviour
 
     public void LoadGame()
     {
-        saveManager.LoadInScene(startingSceneName);
+        SceneTransitionManager.instance.LoadSceneWithCallback(startingSceneName, () => { 
+            GameManager.instance.ExitMenuMode();
+            SaveManager.instance.Load();
+        });
     }
 
     public void NewGame()
     {
-        SceneManager.LoadScene(startingSceneName);
+        SceneTransitionManager.instance.LoadSceneWithCallback(startingSceneName, () => GameManager.instance.ExitMenuMode());
     }
 
     public void QuitGame()

@@ -1418,18 +1418,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1185493441}
-        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
-        m_MethodName: ExitMenuMode
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!114 &243750597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4709,6 +4697,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   saveButton: {fileID: 1369615669}
   loadButton: {fileID: 243750596}
+  closeButton: {fileID: 1623933994}
 --- !u!1 &708522117
 GameObject:
   m_ObjectHideFlags: 0
@@ -5841,6 +5830,18 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
         m_MethodName: SetActive
         m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1561196832}
+        m_TargetAssemblyTypeName: StatusUIManager, Assembly-CSharp
+        m_MethodName: UpdateStatusMenu
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -7502,7 +7503,7 @@ MonoBehaviour:
   returnSceneName: 
   returnPosition: {x: 0, y: 0, z: 0}
   hasReturnPosition: 0
-  pauseMenu: {fileID: 711829326}
+  pauseMenu: {fileID: 0}
   isLocked: 0
   isMenuMode: 0
   playerScriptableObject: {fileID: 11400000, guid: 3ef10a8769cb03746aa822bd3c6e8b9e, type: 2}
@@ -8924,18 +8925,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1185493441}
-        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
-        m_MethodName: ExitMenuMode
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!114 &1369615670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9915,6 +9904,7 @@ GameObject:
   - component: {fileID: 1561196829}
   - component: {fileID: 1561196830}
   - component: {fileID: 1561196831}
+  - component: {fileID: 1561196832}
   m_Layer: 0
   m_Name: Menu Manager
   m_TagString: Untagged
@@ -9974,6 +9964,25 @@ MonoBehaviour:
   equipButton: {fileID: 612429278}
   equipLimitText: {fileID: 1079863904}
   descriptionText: {fileID: 1801151022}
+--- !u!114 &1561196832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561196828}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c2a6089fc7ed1d4bb383b704e0afb57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusUIManager
+  hpText: {fileID: 395742820}
+  strText: {fileID: 518359815}
+  conText: {fileID: 1688372230}
+  intelText: {fileID: 35989068}
+  resText: {fileID: 1264079961}
+  nameText: {fileID: 361435930}
+  lvText: {fileID: 535175237}
 --- !u!1 &1569826027
 GameObject:
   m_ObjectHideFlags: 0
@@ -10235,18 +10244,6 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
         m_MethodName: SetActive
         m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1185493441}
-        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
-        m_MethodName: ExitMenuMode
-        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -11002,6 +10999,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1905740398}
+  - component: {fileID: 1905740399}
   m_Layer: 0
   m_Name: Pause Menu
   m_TagString: Untagged
@@ -11031,6 +11029,19 @@ RectTransform:
   m_AnchoredPosition: {x: 996.1, y: 588.16205}
   m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1905740399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905740397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d78d163f5cbb19547be51bd91c98d5ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  mainMenuButton: {fileID: 1004553694}
 --- !u!1 &1906597162
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour, ISaveable
@@ -58,6 +59,19 @@ public class GameManager : MonoBehaviour, ISaveable
 
         playerMovement = FindFirstObjectByType<PlayerMovement>();
         playerInteraction = FindFirstObjectByType<PlayerInteraction>();
+        // TODO: there should be a simpler and cheaper way to find a ref to pause menu each time
+        pauseMenu = FindObjectsByType<GameObject>(  
+                FindObjectsInactive.Include, FindObjectsSortMode.None).ToList().Find(obj => obj.name == "Menu Canvas"
+        );
+
+        SceneTransitionManager.instance.OnSceneLoaded += () => {
+            playerMovement = FindFirstObjectByType<PlayerMovement>();
+            playerInteraction = FindFirstObjectByType<PlayerInteraction>();
+            pauseMenu = FindObjectsByType<GameObject>( 
+                FindObjectsInactive.Include, FindObjectsSortMode.None).ToList().Find(obj => obj.name == "Menu Canvas"
+            );
+            // any other necessary initializations per scene load
+        };
     }
 
     void Update()
@@ -71,7 +85,7 @@ public class GameManager : MonoBehaviour, ISaveable
         if(Input.GetKeyDown(KeyCode.K)) { SaveManager.instance.Save(); }
         if(Input.GetKeyDown(KeyCode.L)) { SaveManager.instance.Load(); }
         // TODO: debug, rework into new input system later
-        if(Input.GetKeyDown(KeyCode.I)) 
+        if(OverworldPromptManager.instance != null && Input.GetKeyDown(KeyCode.I) && (!isMenuMode || pauseMenu.activeSelf)) 
         {
             pauseMenu.SetActive(!pauseMenu.activeSelf);
             ToggleMenuMode();
@@ -106,6 +120,11 @@ public class GameManager : MonoBehaviour, ISaveable
 
     public void EnterMenuMode()
     {
+        if (isMenuMode) 
+        {
+            return; 
+        }
+
         isMenuMode = true;
         Time.timeScale = 0f;
         UnlockCursor();
@@ -115,15 +134,28 @@ public class GameManager : MonoBehaviour, ISaveable
         {
             playerMovement.enabled = false;
         }
+        else
+        {
+            Debug.Log("player movement is null");
+        }
 
         if (playerInteraction != null)
         {
             playerInteraction.enabled = false;
         }
+        else
+        {
+            Debug.Log("player interaction is null");
+        }
     }
 
     public void ExitMenuMode()
     {
+        if (!isMenuMode) 
+        {
+            return; 
+        }
+
         // restore player movement and interactions
         if (playerMovement != null)
         {
