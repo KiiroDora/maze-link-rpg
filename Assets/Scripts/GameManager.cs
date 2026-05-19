@@ -84,10 +84,23 @@ public class GameManager : MonoBehaviour, ISaveable
         // TODO: debug, remove later
         if(Input.GetKeyDown(KeyCode.K)) { SaveManager.instance.Save(); }
         if(Input.GetKeyDown(KeyCode.L)) { SaveManager.instance.Load(); }
+
         // TODO: debug, rework into new input system later
         if(OverworldPromptManager.instance != null && Input.GetKeyDown(KeyCode.I) && (!isMenuMode || pauseMenu.activeSelf)) 
         {
             pauseMenu.SetActive(!pauseMenu.activeSelf);
+            // TODO: bit of a brute force method, tweak this to be less expensive when beautifying UI code and assets
+            foreach (Transform child in pauseMenu.transform)
+            {
+                if (child.name == "Shadow" || child.name == "Pause Menu")
+                {
+                    child.gameObject.SetActive(pauseMenu.activeSelf);
+                }
+                else
+                {
+                    child.gameObject.SetActive(false);
+                }
+            }
             ToggleMenuMode();
         }
     }

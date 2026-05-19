@@ -65,16 +65,13 @@ public class GuardPromptManager : MonoBehaviour
 
         foreach (var prompt in activePrompts)  // find the prompt circle closest to the target circle
         {
-            if (!prompt.AcceptsInput(isLeftClick))  // filter type
-            {
-                continue;
-            }
-
             float delta = prompt.GetDeltaToHit();
             float inputWindow = prompt.duration * 0.18f;  // time window where the prompt is interactable
 
-            if (delta > inputWindow)
+            if (delta > inputWindow) 
+            {
                 continue;
+            }
 
             if (delta < closestDelta)
             {
@@ -86,6 +83,12 @@ public class GuardPromptManager : MonoBehaviour
         if (closestCircle == null)  // another failsafe
         {
             return; 
+        }
+
+        if (!closestCircle.AcceptsInput(isLeftClick))  // if the wrong button is clicked
+        {
+            Debug.Log("MISS");
+            closestCircle.Resolve(SkillPrompt.PromptHitType.MISS);
         }
 
         float perfectWindow = closestCircle.duration * 0.05f;

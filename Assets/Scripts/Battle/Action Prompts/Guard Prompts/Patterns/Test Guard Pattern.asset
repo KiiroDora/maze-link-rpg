@@ -18,14 +18,14 @@ MonoBehaviour:
     requiredHits: 0
     basePower: 1
     type: 1
-  - spawnTime: 2
+  - spawnTime: 1.5
     duration: 2
     requiredHits: 0
     basePower: 1
     type: 2
   currentNode:
-    spawnTime: 1
+    spawnTime: 1.5
     duration: 2
     requiredHits: 0
     basePower: 1
-    type: 1
+    type: 2
