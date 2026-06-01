@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Unity.VisualScripting;
+using UnityEngine;
 
 public class PlayerUnitData
 {
@@ -51,5 +51,23 @@ public class PlayerUnitData
         knownSkills = new List<SkillData>(playerData.knownSkills);
         equippedSkills = new List<SkillData>(playerData.equippedSkills);
         maxEquippableSkills = playerData.maxEquippableSkills;
+    }
+
+    public virtual void TakeDamage(int damage) 
+    {
+        hp -= Mathf.Max(0, damage);
+        hp = Mathf.Max(0, hp);  // limit the hp value to prevent negative hp
+    }
+
+    public virtual void HealDamage(int amount) 
+    {
+        hp += Mathf.Max(0, amount);
+        hp = Mathf.Min(hp, maxhp); 
+    }
+
+    public virtual void RestoreAll()
+    {
+        hp = maxhp;
+        // TODO: recover all status conditions etc. when they are implemented
     }
 }

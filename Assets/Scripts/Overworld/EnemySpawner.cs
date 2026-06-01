@@ -8,8 +8,12 @@ public class EnemySpawner : MonoBehaviour
     public GameObject shadowPrefab;
     public Transform enemyContainer;
 
+    public EnemySpawner instance;
+
     void Awake()
     {
+        instance = this;
+
         enemyContainer = GameObject.Find("Enemies").transform;
 
         if (string.IsNullOrEmpty(spawnerID))
@@ -29,7 +33,7 @@ public class EnemySpawner : MonoBehaviour
         SpawnEnemy();
     }
 
-    void SpawnEnemy()
+    public void SpawnEnemy()
     {
         if (canSpawn) 
         {

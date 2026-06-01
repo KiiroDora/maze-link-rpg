@@ -202,6 +202,21 @@ public class GameManager : MonoBehaviour, ISaveable
         invincibilityTimer = encounterInvincibilityTime;
     }
 
+    public void ResetEnemySpawn()
+    { 
+        foreach (EnemySpawner spawner in FindObjectsByType<EnemySpawner>(sortMode: FindObjectsSortMode.None))
+        {
+            if (defeatedSpawners.Contains(spawner.spawnerID))
+            {
+               spawner.instance.SpawnEnemy(); 
+            }
+
+            spawner.canSpawn = true;
+        }
+        
+        defeatedSpawners.Clear();
+    }
+
 
     #region SAVE
     public struct PlayerSaveData

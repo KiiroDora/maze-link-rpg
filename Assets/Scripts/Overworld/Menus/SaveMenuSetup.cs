@@ -5,6 +5,7 @@ public class SaveMenuSetup : MonoBehaviour
 {
     public Button saveButton;
     public Button loadButton;
+    public Button restButton;
     public Button closeButton;
 
 
@@ -17,6 +18,12 @@ public class SaveMenuSetup : MonoBehaviour
 
         loadButton.onClick.AddListener(() => {
             SaveManager.instance.Load();
+            GameManager.instance.ExitMenuMode();
+        });
+
+        restButton.onClick.AddListener(() => {
+            GameManager.instance.playerData.RestoreAll();
+            GameManager.instance.ResetEnemySpawn();
             GameManager.instance.ExitMenuMode();
         });
         

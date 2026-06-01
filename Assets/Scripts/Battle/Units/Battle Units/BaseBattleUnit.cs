@@ -134,7 +134,8 @@ public class BaseBattleUnit
                 sp = 0,
                 
                 knownSkills = knownSkills,
-                equippedSkills = equippedSkills
+                equippedSkills = equippedSkills,
+                maxEquippableSkills = GameManager.instance.playerData.maxEquippableSkills
             };
 
             return data;
