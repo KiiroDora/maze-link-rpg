@@ -75,19 +75,8 @@ public class BaseBattleUnit
         return damageMultiplier;
     }
 
-    public void Die()
+    public virtual void Die()
     {
-        if (isPlayer) 
-        {
-            BattleManager.instance.ChangeState(BattleState.LOSE);  // trigger gameover
-            BattleMessage.instance.Show("You were defeated...");  // player death message
-        }
-        else  // if enemy
-        {
-            gameObjectInstance.SetActive(false);  // TODO: replace this with animation later (probably)
-            BattleMessage.instance.Show(unitName + " was defeated!");  // enemy death message
-            BattleManager.instance.NotifyEnemyDefeated(this);  // Remove enemy from roster in BattleManager
-        }
     }
 
     EnemySkillData ChooseEnemySkill()  // randomly chooses a pattern for now
