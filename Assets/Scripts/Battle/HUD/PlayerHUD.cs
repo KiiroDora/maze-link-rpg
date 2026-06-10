@@ -6,13 +6,13 @@ public class PlayerHUD : MonoBehaviour
     public TextMeshProUGUI hpText;
     public TextMeshProUGUI spText;
 
-    private BaseBattleUnit player;  // the battleunit assigned to the HUD
+    private BasePlayerBattleUnit player;  // the battleunit assigned to the HUD
     
     public GameObject actionButtons;
     public GameObject hpSpDisplay;
 
 
-    public void Initialize(BaseBattleUnit unit)
+    public void Initialize(BasePlayerBattleUnit unit)
     {
         player = unit;
 

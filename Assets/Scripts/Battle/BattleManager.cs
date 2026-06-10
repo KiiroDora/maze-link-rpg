@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, END};
@@ -14,8 +13,8 @@ public class BattleManager : MonoBehaviour
     public Encounter encounter;
 
     // The classes used for battle
-    public BaseBattleUnit playerUnit;
-    public List<BaseBattleUnit> enemyUnits = new();  // list of enemies in the battle 
+    public BasePlayerBattleUnit playerUnit;
+    public List<BaseEnemyBattleUnit> enemyUnits = new();  // list of enemies in the battle 
 
     // enum states
     public BattleState battleState;
@@ -91,14 +90,14 @@ public class BattleManager : MonoBehaviour
         playerData = GameManager.instance.playerData;
         encounter = GameManager.instance.pendingEncounter;
 
-        playerUnit = new BaseBattleUnit(playerData);  // set player unit 
+        playerUnit = new BasePlayerBattleUnit(playerData);  // set player unit 
         HUD_Manager.instance.InitializePlayer(playerUnit);  // set player HUD 
         spAtSkillSelect = playerUnit.sp;
 
         foreach (EncounterSlot slot in encounter.encounterData.enemies)
         {
             // Create a new BattleUnit instance from the enemy data and add it to the enemy roster
-            BaseBattleUnit enemyBattleUnit = new BaseBattleUnit(slot.enemyData);
+            BaseEnemyBattleUnit enemyBattleUnit = new BaseEnemyBattleUnit(slot.enemyData);
             enemyUnits.Add(enemyBattleUnit);
 
             // Instantiate the enemy as a GameObject
@@ -140,11 +139,11 @@ public class BattleManager : MonoBehaviour
         List<EnemyTurnLogic> queuedActions = new List<EnemyTurnLogic>();
 
         // create a copy of the list to prevent collection issues as enemies are removed off the list while iterating in the for loop
-        List<BaseBattleUnit> enemyUnitsSnapshot = new List<BaseBattleUnit>(enemyUnits);  
+        List<BaseEnemyBattleUnit> enemyUnitsSnapshot = new List<BaseEnemyBattleUnit>(enemyUnits);  
 
         for (int i = 0; i < enemyUnitsSnapshot.Count; i++)  // avoiding foreach here to prevent collection modification
         {
-            BaseBattleUnit enemy = enemyUnitsSnapshot[i];
+            BaseEnemyBattleUnit enemy = enemyUnitsSnapshot[i];
 
             if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
             {
@@ -492,7 +491,7 @@ public class BattleManager : MonoBehaviour
 
         foreach (var t in enemyUnits.ToArray()) // enemies die after all pattern execute instead of the instance of damage being dealt
         {
-            if (t.hp <= 0 && !t.isPlayer)
+            if (t.hp <= 0 && !t.IsPlayer)
             {
                 t.Die();
             }
@@ -639,7 +638,7 @@ public class BattleManager : MonoBehaviour
     #endregion
 
     #region ENEMY ACTIONS
-    public void NotifyEnemyDefeated(BaseBattleUnit enemy)
+    public void NotifyEnemyDefeated(BaseEnemyBattleUnit enemy)
     {
         enemyUnits.Remove(enemy);  // remove enemy from list
         HUD_Manager.instance.RemoveEnemy(enemy);  // remove enemy HUD

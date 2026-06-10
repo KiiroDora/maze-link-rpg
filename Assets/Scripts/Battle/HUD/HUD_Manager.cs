@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class HUD_Manager : MonoBehaviour
 {
@@ -37,12 +35,12 @@ public class HUD_Manager : MonoBehaviour
         mainCamera = Camera.main;
     }
 
-    public void InitializePlayer(BaseBattleUnit player)  // calls playerHUD's initialize method
+    public void InitializePlayer(BasePlayerBattleUnit player)  // calls playerHUD's initialize method
     {
         playerHUD.Initialize(player);
     }
 
-    public void AddEnemy(BaseBattleUnit enemy)  // creates a new enemyHUD, calls its initialize method and adds it to the map
+    public void AddEnemy(BaseEnemyBattleUnit enemy)  // creates a new enemyHUD, calls its initialize method and adds it to the map
     {
         EnemyHUD hud = Instantiate(enemyHUDPrefab, enemyHUDContainer);
         hud.Initialize(enemy, enemy.GetGameObject().transform);
@@ -58,7 +56,7 @@ public class HUD_Manager : MonoBehaviour
         }
     }
 
-    public void AddTargetUI(BaseBattleUnit enemy)
+    public void AddTargetUI(BaseEnemyBattleUnit enemy)
     {
         TargetUI ui = Instantiate(targetUIPrefab, targetUIContainer);
         EnemyView view = enemy.GetGameObject().GetComponent<EnemyView>();
@@ -86,13 +84,17 @@ public class HUD_Manager : MonoBehaviour
         GameObject obj = Instantiate(floatingTextPrefab, floatingTextContainer);
 
         Vector3 screenPos;
-        if (target.isPlayer)
+        if (target is BasePlayerBattleUnit)
         {
             screenPos = playerHUD.hpText.transform.position;    
         }
-        else 
+        else if (target is BaseEnemyBattleUnit enemy)
         {
-            screenPos = mainCamera.WorldToScreenPoint(target.GetGameObject().transform.position);
+            screenPos = mainCamera.WorldToScreenPoint(enemy.GetGameObject().transform.position);
+        }
+        else
+        {
+            screenPos = Vector3.zero;  // failsafe
         }
 
         obj.transform.position = screenPos;
@@ -101,7 +103,7 @@ public class HUD_Manager : MonoBehaviour
 
         if (isMiss) 
         {
-            if (target.isPlayer)
+            if (target.IsPlayer)
             {
                 text.Initialize("GUARD", isMiss:true);
             }
