@@ -24,9 +24,14 @@ public class GuardPromptManager : MonoBehaviour
     void Awake()
     {
         if (instance != null && instance != this)
+        {
             Destroy(gameObject);
-        else
+        }
+
+        else 
+        {
             instance = this;
+        }
     }
 
     void Update()
@@ -162,23 +167,39 @@ public class GuardPromptManager : MonoBehaviour
         {
             case GuardNodeType.LEFT:
                 image.color = leftColor;
+                prompt.promptText.text = "L";
                 break;
             case GuardNodeType.RIGHT:
                 image.color = rightColor;
+                prompt.promptText.text = "R";
                 break;
             case GuardNodeType.BALLOON:
                 image.color = balloonColor;
+                prompt.promptText.text = node.requiredHits.ToString();
+                prompt.transform.localScale *= 2;
+                node.nodeTransform = prompt.transform;
                 break;
             default:
                 break;
         }
 
-        Vector2 startPos = promptSpawnPoint.anchoredPosition;  // rightmost side of screen
+
+        Vector2 startPos;  // start position is different depending on type
+
+        if (node.type == GuardNodeType.BALLOON)
+        {
+            startPos = targetPoint.anchoredPosition; // target circle position
+        }
+        else 
+        {
+            startPos = promptSpawnPoint.anchoredPosition;  // rightmost side of screen
+        }
+
         Vector2 targetPos = targetPoint.anchoredPosition; // target circle position
 
         prompt.Initialize(startPos, targetPos, node, (hit, value) =>
         {
-            activePrompts.Remove(prompt);  // remove the prompt from list of active prompts when hit
+            activePrompts.Remove(prompt);  // remove the prompt from list of active prompts when prompt is over
             onNodeResolved?.Invoke(hit);  // invoke the prompt resolution with hit result
         });
 

@@ -17,6 +17,8 @@ public class GuardNode
     
     public int basePower = 1;  // base damage/heal/effectiveness of enemy attack
 
+    public Transform nodeTransform;  // transform of gameobject, used for scaling
+
     public GuardNodeType type;
 }
 

@@ -17,15 +17,30 @@ MonoBehaviour:
     duration: 2
     requiredHits: 0
     basePower: 1
+    nodeTransform: {fileID: 0}
     type: 1
   - spawnTime: 1.5
     duration: 2
     requiredHits: 0
     basePower: 1
+    nodeTransform: {fileID: 0}
     type: 2
+  - spawnTime: 3.5
+    duration: 2
+    requiredHits: 15
+    basePower: 1
+    nodeTransform: {fileID: 0}
+    type: 3
+  - spawnTime: 5.5
+    duration: 2
+    requiredHits: 5
+    basePower: 1
+    nodeTransform: {fileID: 0}
+    type: 3
   currentNode:
     spawnTime: 1.5
     duration: 2
     requiredHits: 0
     basePower: 1
+    nodeTransform: {fileID: 0}
     type: 2

@@ -1,6 +1,6 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using System;
+using TMPro;
 
 public class GuardPrompt : SkillPrompt
 {
@@ -8,6 +8,7 @@ public class GuardPrompt : SkillPrompt
     public bool resolved;
 
     public RectTransform rect;
+    public TMP_Text promptText;
     float hitTime;
 
     public Vector2 spawnPosition; 
@@ -30,7 +31,7 @@ public class GuardPrompt : SkillPrompt
 
         node = nodeData;
 
-        duration = node.duration;
+        duration = node.duration;  // RULE: Balloon prompts' duration + spawn time cannot exceed those of following nodes
         callback = onHit;
 
         timer = 0f;
@@ -117,17 +118,19 @@ public class GuardPrompt : SkillPrompt
         if (!balloonStarted)
         {
             balloonStarted = true;
-            // TODO: display hit counter
         }
 
         currentHits++;
-
-        // TODO: update UI here
 
         if (currentHits >= node.requiredHits)
         {
             Resolve(PromptHitType.PERFECT);
         }
+                
+        promptText.text = (node.requiredHits - currentHits).ToString();
+
+        float ratio = Mathf.Clamp(1.5f * currentHits / node.requiredHits, 0, 3);
+        node.nodeTransform.localScale = new Vector3(2 + ratio, 2 + ratio, 0);
 
         return true;
     }
