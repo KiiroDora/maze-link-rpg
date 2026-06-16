@@ -14,7 +14,7 @@ public class BaseFlaggable : MonoBehaviour, IFlaggable, ISaveable
     {
         foreach (int ID in FlagIDs)  // loop through all relevant flag IDs
         {
-            // if the flag is not activated and true, trigger the event of that flag via OnTrigger
+            // if the flag is not activated yet and is true, trigger the event of that flag via OnTrigger
             if (!InactiveFlagIDs.Contains(ID) && EventFlagManager.instance.GetEventFlag(ID))  
             {
                 Debug.Log("running flag event " + ID);
