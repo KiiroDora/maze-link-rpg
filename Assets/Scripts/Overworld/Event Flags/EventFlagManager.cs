@@ -4,7 +4,12 @@ using UnityEngine;
 public class EventFlagManager : MonoBehaviour, ISaveable
 {
     [SerializeField]
-    private List<bool> eventFlags;
+    private Dictionary<string, bool> eventFlags = new()
+    {
+        {"test", true},
+        {"pushtest", true},
+        {"test2", false}
+    };
 
     public static EventFlagManager instance;
 
@@ -22,48 +27,48 @@ public class EventFlagManager : MonoBehaviour, ISaveable
         }
     }
 
-    public bool IsIndexValid(int index)
+    public bool IsKeyValid(string key)
     {
-        if (eventFlags.Count <= index || index < 0)
+        if (!eventFlags.ContainsKey(key))
         {
-            Debug.Log("Error: index not found.");
+            Debug.Log("Error: flag key not found.");
             return false;
         }
         
         return true;
     }
 
-    public bool GetEventFlag(int index)
+    public bool GetEventFlag(string key)
     {
-        if (!IsIndexValid(index))
+        if (!IsKeyValid(key))
         {
             Debug.Log("Returning false.");
             return false;
         }
-
-        return eventFlags[index];
+        
+        return eventFlags[key];
     }
 
-    public void SetEventFlag(int index, bool flag)
+    public void SetEventFlag(string key, bool flag)
     {
-        if (!IsIndexValid(index))
+        if (!IsKeyValid(key))
         {
             Debug.Log("Aborting.");
             return;
         }
 
-        eventFlags[index] = flag;
+        eventFlags[key] = flag;
     }
 
-    public void FlipEventFlag(int index)
+    public void FlipEventFlag(string key)
     {
-        if (!IsIndexValid(index))
+        if (!IsKeyValid(key))
         {
             Debug.Log("Aborting.");
             return;
         }
 
-        eventFlags[index] = !eventFlags[index];
+        eventFlags[key] = !eventFlags[key];
     }
 
 
@@ -72,14 +77,14 @@ public class EventFlagManager : MonoBehaviour, ISaveable
 
     public struct EventFlagSaveData
     {
-        public List<bool> eventFlags;
+        public Dictionary<string, bool> eventFlags;
     }
 
     object ISaveable.CaptureState()
     {
         return new EventFlagSaveData
         {
-            eventFlags = new List<bool>(eventFlags)
+            eventFlags = new Dictionary<string, bool>(eventFlags)
         };
     }
 

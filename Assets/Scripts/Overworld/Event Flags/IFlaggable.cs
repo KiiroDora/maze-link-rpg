@@ -2,5 +2,5 @@ using System;
 
 public interface IFlaggable
 {
-    public void OnTrigger(int flagID);
+    public void OnTrigger();
 }

@@ -5,12 +5,12 @@ public class BaseRoadblockFlaggable : BaseFlaggable
 {
     void Start()
     {
-        TriggerAll();
+        OnTrigger();
     }
 
-    public override void OnTrigger(int flagID)
+    public override void OnTrigger()
     {
-        if (FlagIDs.IndexOf(flagID) == 0)  // RULE: first flagID in any roadblock flaggable is the one that triggers the object removal
+        if (EventFlagManager.instance.GetEventFlag(keyToUse))
         {
             gameObject.SetActive(false);
         }

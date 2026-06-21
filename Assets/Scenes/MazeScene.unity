@@ -1267,7 +1267,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6360076439af97e4f96805adb78fa1be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventFlagManager
-  eventFlags: 0000000000000000
 --- !u!4 &179908381
 Transform:
   m_ObjectHideFlags: 0
@@ -5480,8 +5479,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e8ae218f32ba8b429061186e782547f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoadblockFlaggable
-  FlagIDs: 05000000
-  InactiveFlagIDs: 
+  keyToUse: test
 --- !u!1 &731456398
 GameObject:
   m_ObjectHideFlags: 0
@@ -12134,11 +12132,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1955161130}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62e3d419daaf35d419055c6d099469a6, type: 3}
+  m_Script: {fileID: 11500000, guid: 7e8ae218f32ba8b429061186e782547f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestRoadblockFlaggable
-  FlagIDs: 0500000007000000
-  InactiveFlagIDs: 05000000
+  keyToUse: test2
 --- !u!54 &1955161133
 Rigidbody:
   m_ObjectHideFlags: 0
