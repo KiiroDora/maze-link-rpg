@@ -1267,6 +1267,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6360076439af97e4f96805adb78fa1be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventFlagManager
+  serializedDictionarish:
+    dictionarish:
+    - key: test
+      value: 0
+    - key: pushtest
+      value: 0
+    - key: test2
+      value: 0
 --- !u!4 &179908381
 Transform:
   m_ObjectHideFlags: 0

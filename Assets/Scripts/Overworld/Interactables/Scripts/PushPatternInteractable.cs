@@ -13,6 +13,7 @@ public class PushPatternInteractable : PatternInteractable
         if (EventFlagManager.instance.GetEventFlag("pushtest"))
         {
             Debug.Log("btw you have event flag key 'pushtest' on");
+            EventFlagManager.instance.SetEventFlag("pushtest", false);
         }
         rb.AddForce(
             10f * (gameObject.transform.position - PlayerMovement.playerTransform.position).normalized, 

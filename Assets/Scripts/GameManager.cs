@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour, ISaveable
 {
@@ -227,6 +228,9 @@ public class GameManager : MonoBehaviour, ISaveable
         public List<SkillData> knownSkills;
         public List<SkillData> equippedSkills;
         public int maxEquippableSkills;
+
+        // exclusive to PlayerSaveData
+        public string currentSceneName;
     }
 
     string ISaveable.UID => "Player";
@@ -249,7 +253,9 @@ public class GameManager : MonoBehaviour, ISaveable
 
             knownSkills = playerData.knownSkills,
             equippedSkills = playerData.equippedSkills,
-            maxEquippableSkills = playerData.maxEquippableSkills
+            maxEquippableSkills = playerData.maxEquippableSkills,
+
+            currentSceneName = SceneManager.GetActiveScene().name,
         };
     }
 
