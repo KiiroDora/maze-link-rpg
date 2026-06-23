@@ -284,6 +284,8 @@ public class GameManager : MonoBehaviour, ISaveable
             playerData.knownSkills = save.knownSkills;
             playerData.equippedSkills = save.equippedSkills;
             playerData.maxEquippableSkills = save.maxEquippableSkills;
+
+            SceneTransitionManager.sceneNameToLoad = save.currentSceneName;
         }
     }
     #endregion

@@ -7,6 +7,7 @@ public class SceneTransitionManager : MonoBehaviour
 {
     public static SceneTransitionManager instance;
     public Action OnSceneLoaded;
+    public static string sceneNameToLoad;  // TODO: make this an array when multiple save slots become a thing
 
 
     void Awake()

@@ -20,7 +20,7 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-    public void LoadGame()
+    public void LoadGame()  // TODO: edit to match regular load function
     {
         SceneTransitionManager.instance.LoadSceneWithCallback(startingSceneName, () => { 
             GameManager.instance.ExitMenuMode();

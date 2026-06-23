@@ -26,6 +26,7 @@ public class SaveManager : MonoBehaviour
     {
         if (saveSystem.SaveToFile(saveFileName))
         {
+            // TODO: save scene name
             Debug.Log("Saved Succesfully");
         }
         else

@@ -17,8 +17,18 @@ public class SaveMenuSetup : MonoBehaviour
         });
 
         loadButton.onClick.AddListener(() => {
-            SaveManager.instance.Load();
-            GameManager.instance.ExitMenuMode();
+            // TODO: this is kinda hacky and might start problems later on
+            // we load the game twice, once to get the sceneNameToLoad
+            // then once more after the scene loads to load the scene related data like player position
+            // ideally we should make a special method in save system that only saves/loads the sceneNameToLoad 
+            // (playerprefs is too hacky esp. for multiple save slots)
+            SaveManager.instance.Load();  
+            SceneTransitionManager.instance.LoadSceneWithCallback(SceneTransitionManager.sceneNameToLoad, () => 
+                {
+                    SaveManager.instance.Load();
+                    GameManager.instance.ExitMenuMode();
+                }
+            );
         });
 
         restButton.onClick.AddListener(() => {

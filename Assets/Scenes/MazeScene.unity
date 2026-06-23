@@ -1272,7 +1272,7 @@ MonoBehaviour:
     - key: test
       value: 0
     - key: pushtest
-      value: 0
+      value: 1
     - key: test2
       value: 0
 --- !u!4 &179908381
