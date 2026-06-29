@@ -521,7 +521,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: deb85054394b2ee4d9ee4395cecaf5ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleManager
-  playerData: {fileID: 11400000, guid: 3ef10a8769cb03746aa822bd3c6e8b9e, type: 2}
   battleState: 0
   playerActionType: 0
   playerPhaseState: 0
@@ -2856,6 +2855,7 @@ MonoBehaviour:
   skillButtonPrefab: {fileID: 2958932022533875719, guid: 4782f822eb934ec4eaaf067cf23fabb8, type: 3}
   linkedSkillContent: {fileID: 329842285}
   skillMenuButton: {fileID: 2137463953}
+  executeMenuButton: {fileID: 481976534}
 --- !u!114 &932766958
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2871,7 +2871,10 @@ MonoBehaviour:
   panel: {fileID: 1781356008}
   content: {fileID: 2050050148}
   itemButtonPrefab: {fileID: 2958932022533875719, guid: d698f1b1bb63dda408f8db80cd31aba2, type: 3}
+  descriptionText: {fileID: 0}
   itemMenuButton: {fileID: 137176822}
+  useButton: {fileID: 0}
+  discardButton: {fileID: 0}
 --- !u!1 &939140028
 GameObject:
   m_ObjectHideFlags: 0

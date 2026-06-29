@@ -447,6 +447,7 @@ public class BattleManager : MonoBehaviour
     {
         if (linkedSkills.Count == 0) 
         {
+            SkillUIManager.instance.skillMenuButton.interactable = true;
             return; 
         }
 

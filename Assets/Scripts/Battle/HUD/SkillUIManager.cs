@@ -13,6 +13,7 @@ public class SkillUIManager : MonoBehaviour
     public Transform linkedSkillContent;
 
     public Button skillMenuButton;
+    public Button executeMenuButton;
 
 
     void Awake()
@@ -90,6 +91,7 @@ public class SkillUIManager : MonoBehaviour
     public void RefreshSkillButtons(List<SkillData> skills)
     {
         ClearSkillButtonList();
+        
         foreach (var skill in skills)
         {
             GameObject obj = Instantiate(skillButtonPrefab, content);
@@ -102,6 +104,8 @@ public class SkillUIManager : MonoBehaviour
                 BattleManager.instance.OnSkillSelected(skill);
             });
         }
+
+        executeMenuButton.interactable = BattleManager.instance.linkedSkills.Count > 0;
     }
 
     public void ClearLinkedButtonList() // clear out the buttons
