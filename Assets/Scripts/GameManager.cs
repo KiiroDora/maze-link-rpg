@@ -12,8 +12,8 @@ public class GameManager : MonoBehaviour, ISaveable
     public bool hasReturnPosition = false;
 
     // player movement and interaction scripts
-    PlayerMovement playerMovement;
-    PlayerInteraction playerInteraction;
+    public PlayerMovement playerMovement;
+    public PlayerInteraction playerInteraction;
 
     // overworld pause menu
     public GameObject pauseMenu;

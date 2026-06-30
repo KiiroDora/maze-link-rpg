@@ -43,17 +43,17 @@ public class OverworldPromptManager : MonoBehaviour
         }
     }
 
-    public void StartPattern(ActionPromptData pattern, Action onSuccess)
+    public void StartPattern(ActionPromptData pattern, Action onSuccess, Action onFail)
     {
         if (isRunning)  // don't overlap patterns
         {
             return;
         }
 
-        StartCoroutine(RunPattern(pattern, onSuccess));
+        StartCoroutine(RunPattern(pattern, onSuccess, onFail));
     }
 
-    IEnumerator RunPattern(ActionPromptData pattern, Action onSuccess)
+    IEnumerator RunPattern(ActionPromptData pattern, Action onSuccess, Action onFail)
     {
         promptManager.ResetState();  // to prevent leftover patterns from leaking in
 
@@ -89,6 +89,7 @@ public class OverworldPromptManager : MonoBehaviour
                     {
                         failed = true;
                         promptManager.CancelPattern();  // abort entire pattern if miss
+                        onFail?.Invoke();
                     }
                 },
                 () =>

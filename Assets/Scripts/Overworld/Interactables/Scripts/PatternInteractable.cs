@@ -6,10 +6,14 @@ public class PatternInteractable : MonoBehaviour, IInteractable
 
     public virtual void Interact()
     {
-        OverworldPromptManager.instance.StartPattern(pattern, OnPatternSuccess);
+        OverworldPromptManager.instance.StartPattern(pattern, OnPatternSuccess, OnPatternFailure);
     }
 
     protected virtual void OnPatternSuccess()
+    {
+    }
+
+    protected virtual void OnPatternFailure()
     {
     }
 }
