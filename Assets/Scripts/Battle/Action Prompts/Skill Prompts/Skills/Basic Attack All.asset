@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillName: Basic Attack All
   spCost: 5
+  description: Basic attack. Three hits to all enemies.
   requiresPrompt: 1
   promptPattern: {fileID: 11400000, guid: cd9d21599907c04489119db51faacd75, type: 2}
   skillType: 0

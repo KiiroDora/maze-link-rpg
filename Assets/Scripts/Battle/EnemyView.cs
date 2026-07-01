@@ -1,29 +1,50 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-public class EnemyView : MonoBehaviour
+public class EnemyView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     private BaseBattleUnit enemyUnit;
+    public Transform targetAnchor;
 
-    public void Initialize(BaseBattleUnit unit)  // binds BattleUnit instance to the EnemyView and EnemyView to gameobject
+    public void Initialize(BaseBattleUnit unit)
     {
         enemyUnit = unit;
     }
 
-    void OnMouseDown()  // when clicked on 
+    public Transform GetTargetAnchor()
     {
-        if (BattleManager.instance.playerPhaseState == PlayerPhaseState.TARGET)
+        if (targetAnchor != null) 
         {
-            BattleManager.instance.OnTargetSelected(enemyUnit);
+            return targetAnchor; 
+        }
+        else
+        {
+            return transform;
         }
     }
 
-    void OnMouseEnter()
+    public void OnPointerEnter(PointerEventData eventData)
     {
-        // TODO: enemy has target image on it on select phase
+        if (BattleManager.instance.playerPhaseState != PlayerPhaseState.TARGET)
+        {
+            return;            
+        }
+
+        HUD_Manager.instance.GetTargetUI(enemyUnit)?.SetHover(true);
     }
 
-    void OnMouseExit()
+    public void OnPointerExit(PointerEventData eventData)
     {
-        // TODO: the target image is set inactive 
+        HUD_Manager.instance.GetTargetUI(enemyUnit)?.SetHover(false);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (BattleManager.instance.playerPhaseState != PlayerPhaseState.TARGET)
+        {
+            return;
+        }
+
+        BattleManager.instance.OnTargetSelected(enemyUnit);
     }
 }

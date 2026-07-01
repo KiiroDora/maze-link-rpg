@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d966a8d230a5c9c488097635e29f6587, type: 3}
+  m_Name: Give Item Test
+  m_EditorClassIdentifier: Assembly-CSharp::GiveItemEvent
+  item: {fileID: 11400000, guid: cae0b21404bb5f64d96111d8eca019fd, type: 2}
+  amount: 10

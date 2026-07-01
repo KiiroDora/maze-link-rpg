@@ -11,12 +11,12 @@ public class SpinPrompt : SkillPrompt
     Vector2 lastMouse;
     Vector2 spinnerCenter;  // center position of spinner
 
-    public Action<PromptHitType> callback;
+    public Action<PromptHitType, int> callback;
 
     bool resolved;
 
 
-    public void Initialize(Vector2 pos, float requiredSpinDegrees, float approachTime, Action<PromptHitType> onHit)
+    public void Initialize(Vector2 pos, float requiredSpinDegrees, float approachTime, Action<PromptHitType, int> onHit)
     {
         // TODO: This most likely will end up being (0,0) always so could be removed
         spinner.anchoredPosition = pos;
@@ -68,7 +68,7 @@ public class SpinPrompt : SkillPrompt
         if (accumulatedSpin >= requiredSpin && !resolved)  // Perfect condition
         {
             resolved = true; // set input as resolved
-            callback?.Invoke(PromptHitType.PERFECT);
+            callback?.Invoke(PromptHitType.PERFECT, 0);
             Destroy(gameObject);
         }
 
@@ -78,11 +78,11 @@ public class SpinPrompt : SkillPrompt
 
             if (accumulatedSpin > requiredSpin * 0.6f)  // Good condition
             {
-                callback?.Invoke(PromptHitType.GOOD);
+                callback?.Invoke(PromptHitType.GOOD, 0);
             }
             else  // misses otherwise
             {
-                callback?.Invoke(PromptHitType.MISS); 
+                callback?.Invoke(PromptHitType.MISS, 0); 
             }
 
             Destroy(gameObject);  

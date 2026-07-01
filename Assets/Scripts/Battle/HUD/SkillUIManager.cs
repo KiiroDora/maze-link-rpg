@@ -12,6 +12,9 @@ public class SkillUIManager : MonoBehaviour
     public GameObject skillButtonPrefab;
     public Transform linkedSkillContent;
 
+    public Button skillMenuButton;
+    public Button executeMenuButton;
+
 
     void Awake()
     {
@@ -30,10 +33,9 @@ public class SkillUIManager : MonoBehaviour
     public void ShowSkills(List<SkillData> skills)
     {
         panel.SetActive(true);
+        skillMenuButton.interactable = false;
         
         BattleManager.instance.linkedSkills.Clear();  // initialize linked skill list
-        ClearLinkedButtonList();
-
         RefreshSkillButtons(skills);
     }
 
@@ -52,11 +54,14 @@ public class SkillUIManager : MonoBehaviour
         {
             // seek and remove the queued skill from the list
             BattleManager.QueuedSkill queuedSkill = BattleManager.instance.linkedSkills.Find(
-                queued => queued.skill == skill && queued.target == null
+                queued => queued.skill == skill
             );
             BattleManager.instance.linkedSkills.Remove(queuedSkill);
 
             BattleManager.instance.playerUnit.GainSP(skill.spCost);
+
+            RefreshSkillButtons(BattleManager.instance.playerUnit.equippedSkills);
+            
             Destroy(obj);
         });
 
@@ -65,6 +70,8 @@ public class SkillUIManager : MonoBehaviour
 
     public void OnExecutePressed()
     {
+        skillMenuButton.interactable = true;
+
         BattleManager.instance.ExecuteLinkedSkills();
         ClearLinkedButtonList();
     }
@@ -84,6 +91,7 @@ public class SkillUIManager : MonoBehaviour
     public void RefreshSkillButtons(List<SkillData> skills)
     {
         ClearSkillButtonList();
+        
         foreach (var skill in skills)
         {
             GameObject obj = Instantiate(skillButtonPrefab, content);
@@ -96,6 +104,8 @@ public class SkillUIManager : MonoBehaviour
                 BattleManager.instance.OnSkillSelected(skill);
             });
         }
+
+        executeMenuButton.interactable = BattleManager.instance.linkedSkills.Count > 0;
     }
 
     public void ClearLinkedButtonList() // clear out the buttons
@@ -116,6 +126,7 @@ public class SkillUIManager : MonoBehaviour
 
     public void Hide()
     {
+        skillMenuButton.interactable = true;
         panel.SetActive(false);
     }
 

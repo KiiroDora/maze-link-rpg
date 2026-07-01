@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7b3755beccf2254a98a598793ccb756, type: 3}
+  m_Name: Basic Attack Slide
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  skillName: Basic Attack Slide
+  spCost: 2
+  skillBasePower: 0
+  description: Slashing attack. Two hits to one enemy.
+  requiresPrompt: 1
+  waitTillComplete: 0
+  promptPattern: {fileID: 11400000, guid: 317843e7cc5a1bb4da9dde24835318c5, type: 2}
+  skillType: 0
+  targetType: 0

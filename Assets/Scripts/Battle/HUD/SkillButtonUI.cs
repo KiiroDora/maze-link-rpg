@@ -25,4 +25,17 @@ public class SkillButtonUI : MonoBehaviour
         skillNameText.text = skill.skillName;
         spCostText.text = skill.spCost + " SP";
     }
+
+    public void InitializeOverworld(SkillData skill, bool isEquipped)
+    {
+        skillNameText.text = skill.skillName;
+        if (isEquipped) 
+        {
+            spCostText.text = "E";
+        }
+        else
+        {
+            spCostText.text = "";
+        }
+    }
 }

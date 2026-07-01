@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour, ISaveable
 {
     // movement variables
     public float moveSpeed = 5f;
@@ -139,6 +139,35 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z); // reset Y
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
         }
+    }
+    #endregion
+
+    #region SAVE
+    struct PlayerMovementSaveData
+    {
+        public float[] position;
+
+        // more as needed
+    }
+
+    string ISaveable.UID => "PlayerMovement";
+    object ISaveable.CaptureState()
+    {
+        return new PlayerMovementSaveData
+        {
+            position = new float[] {transform.position.x, transform.position.y, transform.position.z},
+        };
+    }
+
+    void ISaveable.LoadState(string state)
+    {
+        PlayerMovementSaveData save = JsonUtility.FromJson<PlayerMovementSaveData>(state);
+        transform.position = new Vector3
+        (
+            save.position[0],
+            save.position[1],
+            save.position[2]
+        );
     }
     #endregion
 }

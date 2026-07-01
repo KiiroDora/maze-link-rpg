@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class GuardPromptManager : MonoBehaviour
 {
@@ -13,30 +14,55 @@ public class GuardPromptManager : MonoBehaviour
 
     List<GuardPrompt> activePrompts = new List<GuardPrompt>();
 
+    public Color leftColor;
+    public Color rightColor;
+    public Color balloonColor;
+
     public static GuardPromptManager instance;
 
 
     void Awake()
     {
         if (instance != null && instance != this)
+        {
             Destroy(gameObject);
-        else
+        }
+
+        else 
+        {
             instance = this;
+        }
     }
 
     void Update()
     {
         if (Input.GetMouseButtonDown(0))
         {
-            HandleInput();
+            HandleInput(true);
+        }
+
+        if (Input.GetMouseButtonDown(1))
+        {
+            HandleInput(false);
         }
     }
 
-    void HandleInput()
+    void HandleInput(bool isLeftClick)
     {
         if (activePrompts.Count == 0)  // failsafe
         {
             return; 
+        }
+
+        foreach (var prompt in activePrompts)
+        {
+            if (prompt.node.type == GuardNodeType.BALLOON)  // check for balloon
+            {
+                if (prompt.HandleBalloonInput())  // handles input and returns
+                {
+                    return;  
+                }
+            }
         }
 
         GuardPrompt closestCircle = null;
@@ -45,17 +71,16 @@ public class GuardPromptManager : MonoBehaviour
         foreach (var prompt in activePrompts)  // find the prompt circle closest to the target circle
         {
             float delta = prompt.GetDeltaToHit();
-
             float inputWindow = prompt.duration * 0.18f;  // time window where the prompt is interactable
 
-            if (delta > inputWindow)
+            if (delta > inputWindow) 
             {
                 continue;
             }
 
             if (delta < closestDelta)
             {
-                closestDelta = delta;  // current prompt duration absolute difference with timer
+                closestDelta = delta;
                 closestCircle = prompt;
             }
         }
@@ -63,6 +88,12 @@ public class GuardPromptManager : MonoBehaviour
         if (closestCircle == null)  // another failsafe
         {
             return; 
+        }
+
+        if (!closestCircle.AcceptsInput(isLeftClick))  // if the wrong button is clicked
+        {
+            Debug.Log("MISS");
+            closestCircle.Resolve(SkillPrompt.PromptHitType.MISS);
         }
 
         float perfectWindow = closestCircle.duration * 0.05f;
@@ -130,13 +161,45 @@ public class GuardPromptManager : MonoBehaviour
     void SpawnPrompt(GuardNode node, System.Action<SkillPrompt.PromptHitType> onNodeResolved)
     {
         GuardPrompt prompt = Instantiate(guardPrefab, container);
+        Image image = prompt.GetComponentInChildren<Image>();
 
-        Vector2 startPos = promptSpawnPoint.anchoredPosition;  // rightmost side of screen
+        switch (node.type)
+        {
+            case GuardNodeType.LEFT:
+                image.color = leftColor;
+                prompt.promptText.text = "L";
+                break;
+            case GuardNodeType.RIGHT:
+                image.color = rightColor;
+                prompt.promptText.text = "R";
+                break;
+            case GuardNodeType.BALLOON:
+                image.color = balloonColor;
+                prompt.promptText.text = node.requiredHits.ToString();
+                prompt.transform.localScale *= 2;
+                node.nodeTransform = prompt.transform;
+                break;
+            default:
+                break;
+        }
+
+
+        Vector2 startPos;  // start position is different depending on type
+
+        if (node.type == GuardNodeType.BALLOON)
+        {
+            startPos = targetPoint.anchoredPosition; // target circle position
+        }
+        else 
+        {
+            startPos = promptSpawnPoint.anchoredPosition;  // rightmost side of screen
+        }
+
         Vector2 targetPos = targetPoint.anchoredPosition; // target circle position
 
-        prompt.Initialize(startPos, targetPos, node.duration, (hit) =>
+        prompt.Initialize(startPos, targetPos, node, (hit, value) =>
         {
-            activePrompts.Remove(prompt);  // remove the prompt from list of active prompts when hit
+            activePrompts.Remove(prompt);  // remove the prompt from list of active prompts when prompt is over
             onNodeResolved?.Invoke(hit);  // invoke the prompt resolution with hit result
         });
 

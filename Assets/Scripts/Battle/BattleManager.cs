@@ -1,22 +1,20 @@
 using System.Collections;
 using System.Collections.Generic;
-using Mono.Cecil;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, ESCAPE};
-public enum PlayerActionType {ATTACK, SKILL, ITEM, RUN};
+public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, END};
+public enum PlayerActionType {NONE, SKILL, ITEM, RUN};
 public enum PlayerPhaseState {COMMAND, TARGET, WAITING};
 
 public class BattleManager : MonoBehaviour
 {
     // Data received from the ScriptableObjects
-    public PlayerUnit playerData;
-    public EncounterData encounterData;
+    public PlayerUnitData playerData;
+    public Encounter encounter;
 
     // The classes used for battle
-    public BaseBattleUnit playerUnit;
-    public List<BaseBattleUnit> enemyUnits = new();  // list of enemies in the battle 
+    public BasePlayerBattleUnit playerUnit;
+    public List<BaseEnemyBattleUnit> enemyUnits = new();  // list of enemies in the battle 
 
     // enum states
     public BattleState battleState;
@@ -90,15 +88,16 @@ public class BattleManager : MonoBehaviour
     {
         // get current player and encounter data
         playerData = GameManager.instance.playerData;
-        encounterData = GameManager.instance.pendingEncounter;
+        encounter = GameManager.instance.pendingEncounter;
 
-        playerUnit = new BaseBattleUnit(playerData);  // set player unit 
+        playerUnit = new BasePlayerBattleUnit(playerData);  // set player unit 
         HUD_Manager.instance.InitializePlayer(playerUnit);  // set player HUD 
+        spAtSkillSelect = playerUnit.sp;
 
-        foreach (EncounterSlot slot in encounterData.enemies)
+        foreach (EncounterSlot slot in encounter.encounterData.enemies)
         {
             // Create a new BattleUnit instance from the enemy data and add it to the enemy roster
-            BaseBattleUnit enemyBattleUnit = new BaseBattleUnit(slot.enemyData);
+            BaseEnemyBattleUnit enemyBattleUnit = new BaseEnemyBattleUnit(slot.enemyData);
             enemyUnits.Add(enemyBattleUnit);
 
             // Instantiate the enemy as a GameObject
@@ -112,6 +111,7 @@ public class BattleManager : MonoBehaviour
             enemyGameObject.GetComponent<EnemyView>().Initialize(enemyBattleUnit);  // linking the EnemyView with the BattleUnit
             enemyBattleUnit.SetGameObject(enemyGameObject);  // connect enemy battleunit with its gameObject
             HUD_Manager.instance.AddEnemy(enemyBattleUnit);  // set up enemy HUD
+            HUD_Manager.instance.AddTargetUI(enemyBattleUnit);  // set up target UI for enemy HUD
 
             enemyGameObject.name = enemyBattleUnit.unitName;  // TODO: Differentiating enemies with same name by adding A B C etc.
         }
@@ -131,17 +131,19 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator StartEnemyTurn()
     {
+        playerActionType = PlayerActionType.NONE;
+
         HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
 
         // create a list of enemy actions
         List<EnemyTurnLogic> queuedActions = new List<EnemyTurnLogic>();
 
         // create a copy of the list to prevent collection issues as enemies are removed off the list while iterating in the for loop
-        List<BaseBattleUnit> enemyUnitsSnapshot = new List<BaseBattleUnit>(enemyUnits);  
+        List<BaseEnemyBattleUnit> enemyUnitsSnapshot = new List<BaseEnemyBattleUnit>(enemyUnits);  
 
         for (int i = 0; i < enemyUnitsSnapshot.Count; i++)  // avoiding foreach here to prevent collection modification
         {
-            BaseBattleUnit enemy = enemyUnitsSnapshot[i];
+            BaseEnemyBattleUnit enemy = enemyUnitsSnapshot[i];
 
             if (battleState != BattleState.ENEMY)  // failsafe to prevent enemy turns activating out of turn 
             {
@@ -178,6 +180,7 @@ public class BattleManager : MonoBehaviour
                             if (hit == SkillPrompt.PromptHitType.PERFECT)  // if node is a perfect, skip the rest
                             {
                                 Debug.Log("PERFECT");
+                                HUD_Manager.instance.SpawnDamageText(action.target, 0, isMiss:true);
                                 return; 
                             }
 
@@ -189,12 +192,14 @@ public class BattleManager : MonoBehaviour
                                     int baseDamageMultiplier = action.attacker.CalculateDamageMultiplier(action.target);
                                     int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
                                     action.target.TakeDamage(finalDamage);
+                                    HUD_Manager.instance.SpawnDamageText(action.target, finalDamage);  // TODO: modify to fit position
                                     break;
 
                                 case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
                                     int healAmount = Mathf.RoundToInt(action.attacker.intel * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
                                     action.target.hp = Mathf.Min(action.target.hp + healAmount, action.target.maxhp);
                                     action.target.OnHPChanged?.Invoke();
+                                    HUD_Manager.instance.SpawnDamageText(action.target, healAmount, isHeal:true);  // TODO: modify to fit position
                                     break;
                             }
                         },
@@ -223,7 +228,7 @@ public class BattleManager : MonoBehaviour
         BattleMessage.instance.Show("Victory!");
         yield return new WaitForSeconds(1f);
 
-        ExitBattle();
+        ExitBattle(Encounter.EncounterResult.WIN);
     }
 
     public IEnumerator EscapeBattle()
@@ -231,7 +236,7 @@ public class BattleManager : MonoBehaviour
         BattleMessage.instance.Show("Ran away...");
         yield return new WaitForSeconds(1f);
         
-        ExitBattle();
+        ExitBattle(Encounter.EncounterResult.RUN);
     }
 
     public IEnumerator LoseBattle()
@@ -240,22 +245,24 @@ public class BattleManager : MonoBehaviour
         yield return new WaitForSeconds(1f);
         
         // TODO: make gameover menu and returning to overworld becomes an option and not mandatory. find way to redo battles 
-        ExitBattle();
+        ExitBattle(Encounter.EncounterResult.LOSE);
     }
 
-    void ExitBattle()
+    void ExitBattle(Encounter.EncounterResult result)
     {
-        // reset stats and stuff
-        GameManager.instance.playerData.hp = playerUnit.hp;
-        GameManager.instance.playerData.sp = 0;
+        // reset sp and update player data
+        GameManager.instance.playerData = playerUnit.GetUpdatedPlayerData();
         linkedSkills.Clear();
         playerPhaseState = PlayerPhaseState.COMMAND;
 
-        // later this will transition scenes
-        Debug.Log("Exit battle");
+        ChangeState(BattleState.END);
+        
+        // set result
+        encounter.encounterResult = result;
 
-        ChangeState(BattleState.ESCAPE);
-        SceneManager.LoadScene(GameManager.instance.returnSceneName);
+        // handle transition
+        // TODO: later this will transition scenes
+        SceneTransitionManager.instance.ExitBattle();
     }
     #endregion
 
@@ -283,22 +290,11 @@ public class BattleManager : MonoBehaviour
         StartCoroutine(PlayerItem());
     }
 
-    public IEnumerator PlayerAttack()  // TODO: remove this and attack command in general
-    {
-        Debug.Log("ATTACK");
-        playerActionType = PlayerActionType.ATTACK;
-
-        isSelectingTarget = true;
-        playerPhaseState = PlayerPhaseState.TARGET;
-
-        yield return null;
-        // TODO: Camera zoom out and show enemies
-    }
-
     public IEnumerator PlayerSkill()
     {
         playerActionType = PlayerActionType.SKILL;
 
+        ItemUIManager.instance.OnCancelPressed();
         SkillUIManager.instance.ShowSkills(playerUnit.equippedSkills);
 
         yield return null;
@@ -306,8 +302,11 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator PlayerItem()
     {
-        Debug.Log("ITEM");
         playerActionType = PlayerActionType.ITEM;
+
+        SkillUIManager.instance.OnCancelPressed();
+        ItemUIManager.instance.ShowItemsBattle();
+
         yield return null;
     }
 
@@ -326,6 +325,7 @@ public class BattleManager : MonoBehaviour
         }
 
         playerPhaseState = PlayerPhaseState.WAITING;
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
 
         StartCoroutine(PlayerRun());
     }
@@ -349,8 +349,51 @@ public class BattleManager : MonoBehaviour
         }
 
         SkillUIManager.instance.Show();
+
+        foreach (var enemy in enemyUnits)
+        {
+            HUD_Manager.instance.GetTargetUI(enemy)?.SetActiveState(false);
+        }
+
         playerPhaseState = PlayerPhaseState.COMMAND;  // return to skill selection
     }
+
+    public void OnItemSelected(Item item)
+    {
+        if (battleState != BattleState.PLAYER || playerPhaseState != PlayerPhaseState.COMMAND)
+        {
+            return;
+        }
+
+        playerPhaseState = PlayerPhaseState.WAITING;
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
+
+        ItemUIManager.instance.Hide();
+
+        StartCoroutine(UseItem(item));
+    }
+
+    IEnumerator UseItem(Item item)
+    {
+        BattleMessage.instance.Show(playerUnit.unitName + " used " + item.itemName + "!");
+
+        yield return new WaitForSeconds(0.5f);
+
+        bool success = InventoryManager.instance.UseItem(item);
+
+        if (!success)
+        {
+            Debug.Log("Failed item usage");
+        }
+
+        yield return new WaitForSeconds(0.5f);
+
+        if (battleState == BattleState.PLAYER)
+        {
+            ChangeState(BattleState.ENEMY);
+        }
+    }
+
     #endregion
 
     #region SKILLS
@@ -404,6 +447,7 @@ public class BattleManager : MonoBehaviour
     {
         if (linkedSkills.Count == 0) 
         {
+            SkillUIManager.instance.skillMenuButton.interactable = true;
             return; 
         }
 
@@ -424,6 +468,7 @@ public class BattleManager : MonoBehaviour
     IEnumerator ExecuteSkillSequence()
     {
         playerPhaseState = PlayerPhaseState.WAITING;
+        HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);
 
         foreach (var queued in linkedSkills)
         {
@@ -444,6 +489,14 @@ public class BattleManager : MonoBehaviour
         }
 
         linkedSkills.Clear();
+
+        foreach (var t in enemyUnits.ToArray()) // enemies die after all pattern execute instead of the instance of damage being dealt
+        {
+            if (t.hp <= 0 && !t.IsPlayer)
+            {
+                t.Die();
+            }
+        }
 
         if (battleState == BattleState.PLAYER)  // when the list ends, skip to enemy turn
         {
@@ -480,61 +533,124 @@ public class BattleManager : MonoBehaviour
 
         bool patternFinished = false;
 
-        yield return StartCoroutine(
-            PromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
-                skill.promptPattern,
-                (hit) =>
-                {
-                    if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
+        if (skill.waitTillComplete)  // play pattern, calculate and deal damage/heal once after pattern ends
+        {
+            float totalMultiplier = 0f;
+
+            yield return StartCoroutine(
+                PromptManager.instance.PlayPatternWaitComplete(  // play pattern, calculate and deal damage/heal for each node
+                    skill.promptPattern,
+                    (hit) =>
                     {
-                        Debug.Log("MISS!");
-                        return; 
-                    }
-
-                    float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
-
-                    foreach (var t in targets)  // execute effects on each target
+                        totalMultiplier += GetHitMultiplier(hit, isEnemy: false);
+                    },
+                    () =>
                     {
-                        if (t == null) 
-                        {
-                            continue;
-                        }
-                        switch (skill.skillType)
-                        {
-                            case SkillType.DAMAGE:
-                                int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
-                                int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
-                                t.TakeDamage(finalDamage);
-                                break;
+                        float finalMultiplier = totalMultiplier / skill.promptPattern.nodes.Count;
 
-                            case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
-                                int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
-                                t.HealDamage(healAmount);
-                                break;
+                        Debug.Log(finalMultiplier);
+
+                        if (finalMultiplier == 0f) 
+                        {
+                            foreach (var t in targets)
+                            {
+                                if (t != null) 
+                                {
+                                    HUD_Manager.instance.SpawnDamageText(t, 0, isMiss:true);
+                                }
+                            }
                         }
+
+                        else {
+                            foreach (var t in targets)  // execute effects on each target
+                            {
+                                if (t == null) 
+                                {
+                                    continue;
+                                }
+                                switch (skill.skillType)
+                                {
+                                    case SkillType.DAMAGE:
+                                        int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
+                                        int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * finalMultiplier * skill.skillBasePower);
+                                        t.TakeDamage(finalDamage);
+                                        HUD_Manager.instance.SpawnDamageText(t, finalDamage);
+                                        break;
+
+                                    case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                        int healAmount = Mathf.RoundToInt(playerUnit.intel * finalMultiplier * skill.skillBasePower);
+                                        t.HealDamage(healAmount);
+                                        HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
+                                        break;
+                                }
+                            }
+                        }
+
+                        patternFinished = true;  // mark pattern as finished
                     }
-                },
-                () =>
-                {
-                    patternFinished = true;  // mark pattern as finished
-                }
-            )
-        );
+                )
+            );
+        }
 
+        else 
+        {
+            yield return StartCoroutine(
+                PromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
+                    skill.promptPattern,
+                    (hit) =>
+                    {
+                        if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
+                        {
+                            foreach (var t in targets)
+                            {
+                                if (t != null) 
+                                {
+                                    HUD_Manager.instance.SpawnDamageText(t, 0, isMiss:true);
+                                }
+                            }
+                            return;
+                        }
+
+                        float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
+
+                        foreach (var t in targets)  // execute effects on each target
+                        {
+                            if (t == null) 
+                            {
+                                continue;
+                            }
+                            switch (skill.skillType)
+                            {
+                                case SkillType.DAMAGE:
+                                    int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
+                                    int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                    t.TakeDamage(finalDamage);
+                                    HUD_Manager.instance.SpawnDamageText(t, finalDamage);
+                                    break;
+
+                                case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                    int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                    t.HealDamage(healAmount);
+                                    HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
+                                    break;
+                            }
+                        }
+                    },
+                    () =>
+                    {
+                        patternFinished = true;  // mark pattern as finished
+                    }
+                )
+            );
+        }
+
+        
         while (!patternFinished)  // wait for pattern to finish
         {
             yield return null;
         }
 
         yield return new WaitForSeconds(0.5f); // animations and shit go here
-
-        foreach (var t in targets) // enemies die after pattern executes instead of the instance of damage being dealt
-        {
-            if (t.hp <= 0 && !t.isPlayer)
-            {
-                t.Die();
-            }
-        }
 
         if (battleState != BattleState.PLAYER)  // stop coroutine if player turn is over by this point (ex. via gameover or win)
         {
@@ -574,6 +690,10 @@ public class BattleManager : MonoBehaviour
 
             isSelectingTarget = true;
             playerPhaseState = PlayerPhaseState.TARGET;
+            foreach (var enemy in enemyUnits)
+            {
+                HUD_Manager.instance.GetTargetUI(enemy)?.SetActiveState(true);
+            }
 
             SkillUIManager.instance.Hide();
             BattleMessage.instance.Show("Select a target.");
@@ -582,10 +702,11 @@ public class BattleManager : MonoBehaviour
     #endregion
 
     #region ENEMY ACTIONS
-    public void NotifyEnemyDefeated(BaseBattleUnit enemy)
+    public void NotifyEnemyDefeated(BaseEnemyBattleUnit enemy)
     {
         enemyUnits.Remove(enemy);  // remove enemy from list
         HUD_Manager.instance.RemoveEnemy(enemy);  // remove enemy HUD
+        HUD_Manager.instance.RemoveTargetUI(enemy);  // remove target UI
 
         if (enemyUnits.Count == 0 && battleState != BattleState.LOSE)
         {
