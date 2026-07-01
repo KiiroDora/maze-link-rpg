@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillName: Basic Attack Slide
   spCost: 2
+  skillBasePower: 0
   description: Slashing attack. Two hits to one enemy.
   requiresPrompt: 1
+  waitTillComplete: 0
   promptPattern: {fileID: 11400000, guid: 317843e7cc5a1bb4da9dde24835318c5, type: 2}
   skillType: 0
   targetType: 0

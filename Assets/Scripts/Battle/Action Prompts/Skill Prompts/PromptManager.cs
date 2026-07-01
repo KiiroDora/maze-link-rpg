@@ -30,6 +30,44 @@ public class PromptManager : MonoBehaviour
         }
     }
 
+
+    // executes a prompt pattern (complete)
+    public IEnumerator PlayPatternWaitComplete(ActionPromptData pattern, System.Action<SkillPrompt.PromptHitType> onNodeResolved, System.Action onComplete)
+    {
+        if (pattern.nodes.Count == 0)  // safeguard for empty patterns
+        {
+            onComplete?.Invoke();
+            yield break;
+        }
+
+        float startTime = Time.time;  // record the time of the pattern starting
+
+        foreach (var node in pattern.nodes)
+        {
+            pattern.currentNode = node;
+            float waitTime = startTime + node.spawnTime - Time.time;  // calculate the time needed to resolve the node
+
+            if (waitTime > 0) 
+            {
+                yield return new WaitForSeconds(waitTime); 
+            }
+
+            SpawnPrompt(node, onNodeResolved);
+        }
+
+        PromptNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
+        float patternEndTime = startTime + lastNode.spawnTime + lastNode.duration;  // the pattern ends after the last node resolves
+        float remainingTime = patternEndTime - Time.time;
+
+        if (remainingTime > 0)  // wait for pattern to end if there's still time left
+        {
+            yield return new WaitForSeconds(remainingTime);
+        }
+
+        onComplete?.Invoke();
+    }
+
+
     // executes a prompt pattern
     public IEnumerator PlayPattern(ActionPromptData pattern, System.Action<SkillPrompt.PromptHitType> onNodeResolved, System.Action onComplete)
     {

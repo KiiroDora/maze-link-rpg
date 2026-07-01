@@ -7,9 +7,13 @@ public class SkillData : ScriptableObject
 
     public int spCost;
 
+    public float skillBasePower;  // for skills that deal damage once after pattern ends only
+
     public string description;
 
     public bool requiresPrompt = true;
+
+    public bool waitTillComplete = false;
 
     public ActionPromptData promptPattern;
 

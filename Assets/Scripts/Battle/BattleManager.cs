@@ -533,55 +533,118 @@ public class BattleManager : MonoBehaviour
 
         bool patternFinished = false;
 
-        yield return StartCoroutine(
-            PromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
-                skill.promptPattern,
-                (hit) =>
-                {
-                    if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
+        if (skill.waitTillComplete)  // play pattern, calculate and deal damage/heal once after pattern ends
+        {
+            float totalMultiplier = 0f;
+
+            yield return StartCoroutine(
+                PromptManager.instance.PlayPatternWaitComplete(  // play pattern, calculate and deal damage/heal for each node
+                    skill.promptPattern,
+                    (hit) =>
                     {
-                        foreach (var t in targets)
+                        totalMultiplier += GetHitMultiplier(hit, isEnemy: false);
+                    },
+                    () =>
+                    {
+                        float finalMultiplier = totalMultiplier / skill.promptPattern.nodes.Count;
+
+                        Debug.Log(finalMultiplier);
+
+                        if (finalMultiplier == 0f) 
                         {
-                            if (t != null) 
+                            foreach (var t in targets)
                             {
-                                HUD_Manager.instance.SpawnDamageText(t, 0, isMiss:true);
+                                if (t != null) 
+                                {
+                                    HUD_Manager.instance.SpawnDamageText(t, 0, isMiss:true);
+                                }
                             }
                         }
-                        return;
+
+                        else {
+                            foreach (var t in targets)  // execute effects on each target
+                            {
+                                if (t == null) 
+                                {
+                                    continue;
+                                }
+                                switch (skill.skillType)
+                                {
+                                    case SkillType.DAMAGE:
+                                        int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
+                                        int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * finalMultiplier * skill.skillBasePower);
+                                        t.TakeDamage(finalDamage);
+                                        HUD_Manager.instance.SpawnDamageText(t, finalDamage);
+                                        break;
+
+                                    case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                        int healAmount = Mathf.RoundToInt(playerUnit.intel * finalMultiplier * skill.skillBasePower);
+                                        t.HealDamage(healAmount);
+                                        HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
+                                        break;
+                                }
+                            }
+                        }
+
+                        patternFinished = true;  // mark pattern as finished
                     }
+                )
+            );
+        }
 
-                    float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
-
-                    foreach (var t in targets)  // execute effects on each target
+        else 
+        {
+            yield return StartCoroutine(
+                PromptManager.instance.PlayPattern(  // play pattern, calculate and deal damage/heal for each node
+                    skill.promptPattern,
+                    (hit) =>
                     {
-                        if (t == null) 
+                        if (hit == SkillPrompt.PromptHitType.MISS)  // if node is a miss, skip the rest
                         {
-                            continue;
+                            foreach (var t in targets)
+                            {
+                                if (t != null) 
+                                {
+                                    HUD_Manager.instance.SpawnDamageText(t, 0, isMiss:true);
+                                }
+                            }
+                            return;
                         }
-                        switch (skill.skillType)
-                        {
-                            case SkillType.DAMAGE:
-                                int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
-                                int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
-                                t.TakeDamage(finalDamage);
-                                HUD_Manager.instance.SpawnDamageText(t, finalDamage);
-                                break;
 
-                            case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
-                                int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
-                                t.HealDamage(healAmount);
-                                HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
-                                break;
+                        float performanceMultiplier = GetHitMultiplier(hit, isEnemy: false);
+
+                        foreach (var t in targets)  // execute effects on each target
+                        {
+                            if (t == null) 
+                            {
+                                continue;
+                            }
+                            switch (skill.skillType)
+                            {
+                                case SkillType.DAMAGE:
+                                    int baseDamageMultiplier = playerUnit.CalculateDamageMultiplier(t);
+                                    int finalDamage = Mathf.RoundToInt(baseDamageMultiplier * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                    t.TakeDamage(finalDamage);
+                                    HUD_Manager.instance.SpawnDamageText(t, finalDamage);
+                                    break;
+
+                                case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
+                                    int healAmount = Mathf.RoundToInt(playerUnit.intel * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                    t.HealDamage(healAmount);
+                                    HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
+                                    break;
+                            }
                         }
+                    },
+                    () =>
+                    {
+                        patternFinished = true;  // mark pattern as finished
                     }
-                },
-                () =>
-                {
-                    patternFinished = true;  // mark pattern as finished
-                }
-            )
-        );
+                )
+            );
+        }
 
+        
         while (!patternFinished)  // wait for pattern to finish
         {
             yield return null;
