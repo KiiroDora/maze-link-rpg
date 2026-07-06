@@ -11,6 +11,8 @@ public class SkillData : ScriptableObject
 
     public string description;
 
+    public bool isMagic = false;
+
     public bool requiresPrompt = true;
 
     public bool waitTillComplete = false;

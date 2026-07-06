@@ -11,6 +11,7 @@ public class GuardPromptManager : MonoBehaviour
 
     public RectTransform promptSpawnPoint;   // right side of the screen
     public RectTransform targetPoint;  // the target circle on the left
+    public RectTransform disappearPoint;  // right outside the screen
 
     List<GuardPrompt> activePrompts = new List<GuardPrompt>();
 
@@ -92,7 +93,6 @@ public class GuardPromptManager : MonoBehaviour
 
         if (!closestCircle.AcceptsInput(isLeftClick))  // if the wrong button is clicked
         {
-            Debug.Log("MISS");
             closestCircle.Resolve(SkillPrompt.PromptHitType.MISS);
         }
 
@@ -101,18 +101,15 @@ public class GuardPromptManager : MonoBehaviour
 
         if (closestDelta < perfectWindow)
         {
-            Debug.Log("PERFECT");
             BattleManager.instance.playerUnit.GainSP(1);
             closestCircle.Resolve(SkillPrompt.PromptHitType.PERFECT);
         }
         else if (closestDelta < goodWindow)
         {
-            Debug.Log("GOOD");
             closestCircle.Resolve(SkillPrompt.PromptHitType.GOOD);
         }
         else
         {
-            Debug.Log("MISS");
             closestCircle.Resolve(SkillPrompt.PromptHitType.MISS);
         }
     }
@@ -144,6 +141,12 @@ public class GuardPromptManager : MonoBehaviour
 
         GuardNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
         float patternEndTime = startTime + lastNode.spawnTime + lastNode.duration;  // the pattern ends after the last node resolves
+        
+        if (lastNode.type == GuardNodeType.BALLOON)
+        {
+            patternEndTime += 0.5f;
+        }
+
         float remainingTime = patternEndTime - Time.time;
 
         if (remainingTime > 0)  // wait for pattern to end if there's still time left
@@ -195,9 +198,10 @@ public class GuardPromptManager : MonoBehaviour
             startPos = promptSpawnPoint.anchoredPosition;  // rightmost side of screen
         }
 
-        Vector2 targetPos = targetPoint.anchoredPosition; // target circle position
+        Vector2 targetPos = targetPoint.anchoredPosition;  // target circle position
+        Vector2 disPos = disappearPoint.anchoredPosition;  // target position where it must be resolved
 
-        prompt.Initialize(startPos, targetPos, node, (hit, value) =>
+        prompt.Initialize(startPos, targetPos, disPos, node, (hit, value) =>
         {
             activePrompts.Remove(prompt);  // remove the prompt from list of active prompts when prompt is over
             onNodeResolved?.Invoke(hit);  // invoke the prompt resolution with hit result

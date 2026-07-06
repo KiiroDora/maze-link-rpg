@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySkillData
   skillName: Basic Attack
   requiresPrompt: 1
-  pattern: {fileID: 11400000, guid: 7d6735948251eba4a9707684ce0fc4db, type: 2}
+  pattern: {fileID: 11400000, guid: 07dfc6aa7862be844ae0af8234af63b0, type: 2}
   skillType: 0
   targetType: 0
