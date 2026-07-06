@@ -10,31 +10,37 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5151021d596a17741b249548d105e94a, type: 3}
-  m_Name: Test Guard Pattern 5
+  m_Name: Heal All Guard Pattern
   m_EditorClassIdentifier: Assembly-CSharp::GuardPromptData
   nodes:
   - spawnTime: 1
-    duration: 2
+    duration: 1
     requiredHits: 0
     basePower: 1
     nodeTransform: {fileID: 0}
     type: 1
   - spawnTime: 1.5
-    duration: 2
+    duration: 1
+    requiredHits: 0
+    basePower: 1
+    nodeTransform: {fileID: 0}
+    type: 2
+  - spawnTime: 2
+    duration: 1
+    requiredHits: 0
+    basePower: 1
+    nodeTransform: {fileID: 0}
+    type: 1
+  - spawnTime: 2.5
+    duration: 1
     requiredHits: 0
     basePower: 1
     nodeTransform: {fileID: 0}
     type: 2
   - spawnTime: 3.5
     duration: 2
-    requiredHits: 15
-    basePower: 1
-    nodeTransform: {fileID: 0}
-    type: 3
-  - spawnTime: 5.5
-    duration: 2
-    requiredHits: 5
-    basePower: 1
+    requiredHits: 10
+    basePower: 3
     nodeTransform: {fileID: 0}
     type: 3
   currentNode:

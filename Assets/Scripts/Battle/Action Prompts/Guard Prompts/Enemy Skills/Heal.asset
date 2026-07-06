@@ -15,7 +15,7 @@ MonoBehaviour:
   skillName: Heal
   isMagic: 1
   requiresPrompt: 1
-  waitTillComplete: 1
+  waitTillComplete: 0
   enemySkillBasePower: 2
   pattern: {fileID: 11400000, guid: db6764ca84c492c4c804ad6ae5dc34f8, type: 2}
   skillType: 1

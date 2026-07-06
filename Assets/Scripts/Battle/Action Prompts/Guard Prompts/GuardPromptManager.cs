@@ -142,7 +142,8 @@ public class GuardPromptManager : MonoBehaviour
         GuardNode lastNode = pattern.nodes[pattern.nodes.Count - 1];
         float patternEndTime = startTime + lastNode.spawnTime + lastNode.duration;  // the pattern ends after the last node resolves
         
-        if (lastNode.type == GuardNodeType.BALLOON)
+        // TODO: come up with a better solution to balloon nodes taking longer to register the hit
+        if (lastNode.type == GuardNodeType.BALLOON)  // balloon nodes take more time to register the hit
         {
             patternEndTime += 0.5f;
         }

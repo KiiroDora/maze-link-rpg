@@ -22,3 +22,4 @@ MonoBehaviour:
   res: 6
   enemySkills:
   - {fileID: 11400000, guid: 6d5fef919551c46488240e49e7deccd6, type: 2}
+  - {fileID: 11400000, guid: ef86fb0757fff87479244cdb6c785a79, type: 2}
