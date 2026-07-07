@@ -203,7 +203,7 @@ public class BattleManager : MonoBehaviour
                                             break;
 
                                         case SkillType.HEAL:  
-                                            int healAmount = Mathf.RoundToInt(action.attacker.intel / 2 * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
+                                            int healAmount = Mathf.RoundToInt(action.attacker.intel / 2f * performanceMultiplier * action.skillData.pattern.currentNode.basePower);
                                             t.hp = Mathf.Min(t.hp + healAmount, t.maxhp);
                                             t.OnHPChanged?.Invoke();
                                             HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);  // TODO: modify to fit position
@@ -255,7 +255,7 @@ public class BattleManager : MonoBehaviour
                                                 break;
 
                                             case SkillType.HEAL:  
-                                                int healAmount = Mathf.RoundToInt(action.attacker.intel / 2 * finalMultiplier * action.skillData.enemySkillBasePower);
+                                                int healAmount = Mathf.RoundToInt(action.attacker.intel / 2f * finalMultiplier * action.skillData.enemySkillBasePower);
                                                 t.hp = Mathf.Min(t.hp + healAmount, t.maxhp);
                                                 t.OnHPChanged?.Invoke();
                                                 HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);  // TODO: modify to fit position
@@ -636,7 +636,7 @@ public class BattleManager : MonoBehaviour
                                         break;
 
                                     case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
-                                        int healAmount = Mathf.RoundToInt(playerUnit.intel / 2 * finalMultiplier * skill.skillBasePower);
+                                        int healAmount = Mathf.RoundToInt(playerUnit.intel / 2f * finalMultiplier * skill.skillBasePower);
                                         t.HealDamage(healAmount);
                                         HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
                                         break;
@@ -687,7 +687,7 @@ public class BattleManager : MonoBehaviour
                                     break;
 
                                 case SkillType.HEAL:  // TODO: edit to calculate the base multiplier properly via intel
-                                    int healAmount = Mathf.RoundToInt(playerUnit.intel / 2 * performanceMultiplier * skill.promptPattern.currentNode.basePower);
+                                    int healAmount = Mathf.RoundToInt(playerUnit.intel / 2f * performanceMultiplier * skill.promptPattern.currentNode.basePower);
                                     t.HealDamage(healAmount);
                                     HUD_Manager.instance.SpawnDamageText(t, healAmount, isHeal:true);
                                     break;
