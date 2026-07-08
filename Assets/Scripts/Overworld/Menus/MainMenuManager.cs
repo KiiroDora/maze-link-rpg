@@ -30,7 +30,6 @@ public class MainMenuManager : MonoBehaviour
 
     public void NewGame()
     {
-        SaveManager.instance.Reset();
         SceneTransitionManager.instance.LoadSceneWithCallback(startingSceneName, () => GameManager.instance.ExitMenuMode());
     }
 

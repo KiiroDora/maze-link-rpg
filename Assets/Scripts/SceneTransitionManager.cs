@@ -63,8 +63,10 @@ public class SceneTransitionManager : MonoBehaviour
 
     public void ExitBattle()
     {
+        BattleManager.instance.enabled = false;
+
         // TODO: remove this and the resume time parts and simply make the battle manager cease to function once battle ends
-        Time.timeScale = 0;  // pause time
+  
 
         Encounter encounter = GameManager.instance.pendingEncounter;  // get encounter object
 
@@ -79,8 +81,6 @@ public class SceneTransitionManager : MonoBehaviour
 
                 GameManager.instance.encounterInvincibilityTime = 2f;  // start invincibility frames
                 GameManager.instance.StartInvincibility();
-
-                Time.timeScale = 1;  // resume time
             break;
 
             case Encounter.EncounterResult.LOSE:
@@ -90,13 +90,11 @@ public class SceneTransitionManager : MonoBehaviour
 
             case Encounter.EncounterResult.RUN:  // same as win but with no defeat
                 GameManager.instance.pendingEncounter = null;  // clear pending encounter
-                
+
                 LoadSceneWithCallback(GameManager.instance.returnSceneName, null);
 
                 GameManager.instance.encounterInvincibilityTime = 2f;
                 GameManager.instance.StartInvincibility();
-                
-                Time.timeScale = 1;
             break;
 
             default:

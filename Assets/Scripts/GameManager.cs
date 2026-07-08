@@ -54,7 +54,7 @@ public class GameManager : MonoBehaviour, ISaveable
     {
         if (playerData == null)  // create new data from scriptable object if null
         {
-            Debug.Log("Making new player");
+            Debug.Log("New Game");
             playerData = new PlayerUnitData(playerScriptableObject);
         }
 

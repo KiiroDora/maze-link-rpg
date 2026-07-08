@@ -123,25 +123,6 @@ public class SaveSystem : MonoBehaviour
         }
     }
 
-    public bool ResetSaveFile(string fileName)
-    {
-        SaveFile saveFile = new SaveFile();
-
-        try 
-        {
-            string json = JsonUtility.ToJson(saveFile, true);
-            string path = Application.persistentDataPath + "/" + fileName;
-            
-            File.WriteAllText(path, json);
-            return true;
-        }
-        catch(System.Exception e)
-        {
-            Debug.LogError("Error while Writing JSON file: " + e);
-            return false;
-        }
-    }
-
     public bool SaveFileExists(string fileName)
     {
         string path = Application.persistentDataPath + "/" + fileName;

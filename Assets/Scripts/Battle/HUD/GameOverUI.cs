@@ -13,20 +13,16 @@ public class GameOverUI : MonoBehaviour
 
     public void OnRetryBattle()
     {
-        Time.timeScale = 1;  // resume time
-
         SaveManager.instance.LoadBattle();
 
         Encounter encounter = GameManager.instance.pendingEncounter;
         GameManager.instance.pendingEncounter = null;  // clear pending encounter
 
-        Debug.Log(encounter.enemyID);
         SceneTransitionManager.instance.EnterBattle(encounter.encounterData, encounter.enemyID, GameManager.instance.returnPosition);
     }
 
     public void OnReturnToLastSave()
     {
-        Time.timeScale = 1;  // resume time
         GameManager.instance.pendingEncounter = null;  // clear pending encounter
 
         // TODO: this is kinda hacky and might start problems later on
@@ -47,7 +43,6 @@ public class GameOverUI : MonoBehaviour
 
     public void OnReturnToMainMenu()
     {
-        Time.timeScale = 1;  // resume time
         GameManager.instance.pendingEncounter = null;  // clear pending encounter
 
         GameManager.instance.hasReturnPosition = false;

@@ -73,18 +73,6 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    public void Reset()
-    {
-        if (saveSystem.ResetSaveFile(saveFileName)) 
-        {
-            Debug.Log("Reset successfully");
-        }
-        else
-        {
-            Debug.Log("Something wrong happened during resetting.");
-        }
-    }
-
     public bool CheckSaveFileExists()
     {
         return saveSystem.SaveFileExists(saveFileName);
