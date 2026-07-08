@@ -6,7 +6,7 @@ public enum BattleState {START, PLAYER, ENEMY, WIN, LOSE, END};
 public enum PlayerActionType {NONE, SKILL, ITEM, RUN};
 public enum PlayerPhaseState {COMMAND, TARGET, WAITING};
 
-public class BattleManager : MonoBehaviour
+public class BattleManager : MonoBehaviour, ISaveable
 {
     // Data received from the ScriptableObjects
     public PlayerUnitData playerData;
@@ -117,6 +117,8 @@ public class BattleManager : MonoBehaviour
         }
 
         // TODO: HUD_Manager display battle entrance text
+
+        SaveManager.instance.SaveBattle();  // save battle data
         
         ChangeState(BattleState.PLAYER);
         yield return null;
@@ -769,6 +771,78 @@ public class BattleManager : MonoBehaviour
         if (enemyUnits.Count == 0 && battleState != BattleState.LOSE)
         {
             ChangeState(BattleState.WIN);  // if roster is empty trigger WinBattle via ChangeState
+        }
+    }
+    #endregion
+
+    #region SAVE
+    public struct PlayerBattleSaveData
+    {
+        public string name;
+        public int level;
+        public int maxhp, hp, maxsp, sp, str, con, intel, res;
+        public List<SkillData> knownSkills;
+        public List<SkillData> equippedSkills;
+        public int maxEquippableSkills;
+
+        // PlayerBattleSaveData only
+        public List<InventorySlot> inventory;
+    }
+
+    string ISaveable.UID => "PlayerBattle";
+
+    object ISaveable.CaptureState()
+    {
+        return new PlayerBattleSaveData
+        {
+            name = playerData.name,
+
+            level = playerData.level,
+            maxhp = playerData.maxhp,
+            hp = playerData.hp,
+            maxsp = playerData.maxsp,
+            sp = playerData.sp,
+            str = playerData.str,
+            con = playerData.con,
+            intel = playerData.intel,
+            res = playerData.res,
+
+            knownSkills = playerData.knownSkills,
+            equippedSkills = playerData.equippedSkills,
+            maxEquippableSkills = playerData.maxEquippableSkills,
+
+            inventory = InventoryManager.instance.inventory,
+        };
+    }
+
+    void ISaveable.LoadState(string state)
+    {
+        PlayerBattleSaveData save = JsonUtility.FromJson<PlayerBattleSaveData>(state);
+
+        if (playerData == null)  // create new data from save if null
+        {
+            playerData = new PlayerUnitData(save);
+        }
+        else 
+        {
+            playerData.name = save.name;
+
+            playerData.level = save.level;
+            playerData.maxhp = save.maxhp;
+            playerData.hp = save.hp;
+            playerData.maxsp = save.maxsp;
+            playerData.sp = save.sp;
+            playerData.str = save.str;
+            playerData.con = save.con;
+            playerData.intel = save.intel;
+            playerData.res = save.res;
+            
+            playerData.knownSkills = save.knownSkills;
+            playerData.equippedSkills = save.equippedSkills;
+            playerData.maxEquippableSkills = save.maxEquippableSkills;
+
+            InventoryManager.instance.inventory.Clear();
+            InventoryManager.instance.inventory = save.inventory;
         }
     }
     #endregion

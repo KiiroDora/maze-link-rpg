@@ -82,10 +82,6 @@ public class GameManager : MonoBehaviour, ISaveable
             invincibilityTimer -= Time.deltaTime;
         }
 
-        // TODO: debug, remove later
-        if(Input.GetKeyDown(KeyCode.K)) { SaveManager.instance.Save(); }
-        if(Input.GetKeyDown(KeyCode.L)) { SaveManager.instance.Load(); }
-
         // TODO: debug, rework into new input system later
         if(OverworldPromptManager.instance != null && Input.GetKeyDown(KeyCode.I) && (!isMenuMode || pauseMenu.activeSelf)) 
         {

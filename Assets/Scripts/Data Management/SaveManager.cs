@@ -6,6 +6,7 @@ public class SaveManager : MonoBehaviour
 {
     public SaveSystem saveSystem;
     private readonly string saveFileName = "saveData.sav";
+    private readonly string battleSaveFileName = "battleSaveData.sav";
     public static SaveManager instance;
     
 
@@ -44,6 +45,43 @@ public class SaveManager : MonoBehaviour
         else
         {
             Debug.Log("Something wrong happened during loading.");
+        }
+    }
+
+    public void SaveBattle()
+    {
+        if (saveSystem.SaveToFile(battleSaveFileName))
+        {
+            // TODO: save scene name
+            Debug.Log("Saved Battle Succesfully");
+        }
+        else
+        {
+            Debug.Log("Something wrong happened during saving.");
+        }
+    }
+
+    public void LoadBattle()
+    {
+        if (saveSystem.LoadFromFile(battleSaveFileName)) 
+        {
+            Debug.Log("Loaded Battle Succesfully");
+        }
+        else
+        {
+            Debug.Log("Something wrong happened during loading.");
+        }
+    }
+
+    public void Reset()
+    {
+        if (saveSystem.ResetSaveFile(saveFileName)) 
+        {
+            Debug.Log("Reset successfully");
+        }
+        else
+        {
+            Debug.Log("Something wrong happened during resetting.");
         }
     }
 

@@ -34,6 +34,25 @@ public class PlayerUnitData
     {
     }
 
+    public PlayerUnitData(BattleManager.PlayerBattleSaveData playerData)
+    {
+        name = playerData.name;
+
+        level = playerData.level;
+        maxhp = playerData.maxhp;
+        hp = playerData.maxhp;
+        maxsp = playerData.maxsp;
+        sp = playerData.sp;
+        str = playerData.str;
+        con = playerData.con;
+        intel = playerData.intel;
+        res = playerData.res;
+        
+        knownSkills = new List<SkillData>(playerData.knownSkills);
+        equippedSkills = new List<SkillData>(playerData.equippedSkills);
+        maxEquippableSkills = playerData.maxEquippableSkills;
+    }
+
     public PlayerUnitData(GameManager.PlayerSaveData playerData)
     {
         name = playerData.name;
