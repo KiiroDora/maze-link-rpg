@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5419af191826f4499edfba0e22debc, type: 3}
+  m_Name: BaseEncounter Mage
+  m_EditorClassIdentifier: Assembly-CSharp::EncounterData
+  enemies:
+  - enemyData: {fileID: 11400000, guid: d2ef5fc8959140a4da7c10551b52b267, type: 2}
+    enemyPrefab: {fileID: 1932968421513117280, guid: da2673ef950002e468fb571de49c33ad, type: 3}
+    enemyPosition: {x: -1, y: 0.5, z: -6.5}
+  - enemyData: {fileID: 11400000, guid: 44c4bea87f5b1f442810e1046e138e7c, type: 2}
+    enemyPrefab: {fileID: 1932968421513117280, guid: c143f873b5ea84f459f1a710ed0e1605, type: 3}
+    enemyPosition: {x: 0, y: 0.5, z: -6.5}
+  - enemyData: {fileID: 11400000, guid: 44c4bea87f5b1f442810e1046e138e7c, type: 2}
+    enemyPrefab: {fileID: 1932968421513117280, guid: c143f873b5ea84f459f1a710ed0e1605, type: 3}
+    enemyPosition: {x: 1, y: 0.5, z: -6.5}

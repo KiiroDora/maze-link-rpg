@@ -54,7 +54,7 @@ public class GameManager : MonoBehaviour, ISaveable
     {
         if (playerData == null)  // create new data from scriptable object if null
         {
-            Debug.Log("Making new player");
+            Debug.Log("New Game");
             playerData = new PlayerUnitData(playerScriptableObject);
         }
 
@@ -81,10 +81,6 @@ public class GameManager : MonoBehaviour, ISaveable
         {
             invincibilityTimer -= Time.deltaTime;
         }
-
-        // TODO: debug, remove later
-        if(Input.GetKeyDown(KeyCode.K)) { SaveManager.instance.Save(); }
-        if(Input.GetKeyDown(KeyCode.L)) { SaveManager.instance.Load(); }
 
         // TODO: debug, rework into new input system later
         if(OverworldPromptManager.instance != null && Input.GetKeyDown(KeyCode.I) && (!isMenuMode || pauseMenu.activeSelf)) 

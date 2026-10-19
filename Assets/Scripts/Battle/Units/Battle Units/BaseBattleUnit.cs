@@ -35,9 +35,18 @@ public class BaseBattleUnit
         OnHPChanged?.Invoke();  // invoke the event when hp changes
     }
 
-    public int CalculateDamageMultiplier(BaseBattleUnit target)
+    public int CalculateDamageMultiplier(BaseBattleUnit target, bool isMagic)
     {
-        int damageMultiplier = Mathf.Max(0, str / target.con);  // derive multiplier from attack / defense
+        int damageMultiplier;
+        if (isMagic) 
+        {  
+            damageMultiplier = Mathf.Max(0, intel / target.res);  // derive multiplier from magic attack / defense 
+        }
+        else 
+        { 
+            damageMultiplier = Mathf.Max(0, str / target.con);  // derive multiplier from attack / defense 
+        }  
+        
         return damageMultiplier;
     }
 

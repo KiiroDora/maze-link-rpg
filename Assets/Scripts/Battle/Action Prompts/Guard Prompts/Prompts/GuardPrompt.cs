@@ -13,6 +13,7 @@ public class GuardPrompt : SkillPrompt
 
     public Vector2 spawnPosition; 
     public Vector2 targetPosition;  // target circle position
+    public Vector2 disappearPosition;  // where the circles disappear
 
     int currentHits = 0;
     bool balloonStarted = false;
@@ -20,12 +21,13 @@ public class GuardPrompt : SkillPrompt
     public GuardNode node;
 
 
-    public void Initialize(Vector2 startPos, Vector2 targetPos, GuardNode nodeData, Action<PromptHitType, int> onHit)
+    public void Initialize(Vector2 startPos, Vector2 targetPos, Vector2 disPos, GuardNode nodeData, Action<PromptHitType, int> onHit)
     {
         rect = GetComponent<RectTransform>();
 
         spawnPosition = startPos;
         targetPosition = targetPos;
+        disappearPosition = disPos;
 
         rect.anchoredPosition = spawnPosition;
 
@@ -33,6 +35,8 @@ public class GuardPrompt : SkillPrompt
 
         duration = node.duration;  // RULE: Balloon prompts' duration + spawn time cannot exceed those of following nodes
         callback = onHit;
+
+        currentHits = 0;
 
         timer = 0f;
         resolved = false;
@@ -57,7 +61,7 @@ public class GuardPrompt : SkillPrompt
             return; 
         }
 
-        if (node.type == GuardNodeType.BALLOON)
+        if (node.type == GuardNodeType.BALLOON)  // balloon prompts only
         {
             timer += Time.deltaTime;
 
@@ -69,7 +73,7 @@ public class GuardPrompt : SkillPrompt
                 {
                     Resolve(PromptHitType.GOOD);
                 }
-                    
+                        
                 else
                 {
                     Resolve(PromptHitType.MISS);                    
@@ -86,11 +90,11 @@ public class GuardPrompt : SkillPrompt
 
         float t = Mathf.Clamp01(timer / totalTravelTime);
 
-        Vector2 endPosition = targetPosition + (targetPosition - spawnPosition);  // past the target, mirror the end position 
+        Vector2 endPosition = targetPosition + (targetPosition - spawnPosition); 
 
         rect.anchoredPosition = Vector2.Lerp(spawnPosition, endPosition, t);
 
-        if (timer >= duration * 1.5f)  // if timer expires and circle is out of screen, it's a miss
+        if (rect.anchoredPosition.x < disappearPosition.x)  // if timer expires and circle is out of screen, it's a miss
         {
             Resolve(PromptHitType.MISS);
         }

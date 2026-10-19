@@ -19,7 +19,6 @@ public class MovePlayerPatternInteractable : PatternInteractable
 
     protected override void OnPatternSuccess()
     {
-        Debug.Log("Success!");
         
         if (!IsReversed()) 
         {
@@ -33,7 +32,6 @@ public class MovePlayerPatternInteractable : PatternInteractable
 
     protected override void OnPatternFailure()
     {
-        Debug.Log("Fail!");
 
         if (!IsReversed()) 
         {

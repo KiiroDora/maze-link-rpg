@@ -63,38 +63,42 @@ public class SceneTransitionManager : MonoBehaviour
 
     public void ExitBattle()
     {
-        Encounter encounter = GameManager.instance.pendingEncounter;
-        GameManager.instance.pendingEncounter = null;
+        BattleManager.instance.enabled = false;
+
+        // TODO: remove this and the resume time parts and simply make the battle manager cease to function once battle ends
+  
+
+        Encounter encounter = GameManager.instance.pendingEncounter;  // get encounter object
 
         switch (encounter.encounterResult)
         {
             case Encounter.EncounterResult.WIN:
-                GameManager.instance.defeatedSpawners.Add(encounter.enemyID);
-                // TODO: set respawn points etc. (not here on a different gameobject)
+                GameManager.instance.pendingEncounter = null;  // clear pending encounter
+
+                GameManager.instance.defeatedSpawners.Add(encounter.enemyID);  // mark overworld enemy as defeated
+
+                LoadSceneWithCallback(GameManager.instance.returnSceneName, null);  // load the overworld scene back
+
+                GameManager.instance.encounterInvincibilityTime = 2f;  // start invincibility frames
+                GameManager.instance.StartInvincibility();
             break;
 
             case Encounter.EncounterResult.LOSE:
-                // placeholder
-                /* TODO: intended function ->
-                    - If Continue from last save is selected on the lose menu, tp to last save/checkpoint
-                    - If Restart battle is selected, redo battle 
-                    - If Quit to main menu is selected quit to main menu 
-                */
-                // TODO: Remove if unnecessary
+                // TODO: close all other menus and make game over animation/visual
+                GameOverUI.gameOverPanelInstance.SetActive(true);  // trigger game over menu
             break;
 
-            case Encounter.EncounterResult.RUN:
-                // placeholder
-                // TODO: Remove if unnecessary
+            case Encounter.EncounterResult.RUN:  // same as win but with no defeat
+                GameManager.instance.pendingEncounter = null;  // clear pending encounter
+
+                LoadSceneWithCallback(GameManager.instance.returnSceneName, null);
+
+                GameManager.instance.encounterInvincibilityTime = 2f;
+                GameManager.instance.StartInvincibility();
             break;
 
             default:
             break;                                    
         }
-
-        LoadSceneWithCallback(GameManager.instance.returnSceneName, null);
-
-        GameManager.instance.encounterInvincibilityTime = 2f;
-        GameManager.instance.StartInvincibility();
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class BaseEnemyBattleUnit : BaseBattleUnit
@@ -39,14 +40,53 @@ public class BaseEnemyBattleUnit : BaseBattleUnit
     {
         EnemySkillData skill = ChooseEnemySkill();
 
+        List<BaseBattleUnit> targets = new();  // set targets
+        switch (skill.targetType)
+        {
+            case SkillTargetType.SINGLE_TARGET:
+                BaseBattleUnit target;
+                if (skill.skillType == SkillType.HEAL)
+                {
+                    // TODO: this is probably resource heavy. find another way to do this if performance suffers
+                    // choose the enemy with the lowest hp to heal
+                    int minHP = (from enemy in BattleManager.instance.enemyUnits select enemy).Min(e => e.hp);
+                    target = BattleManager.instance.enemyUnits.Find(e => e.hp == minHP);
+                
+                    if (target == null)  // if target wasn't found, default to healing self
+                    {
+                        target = this;
+                    }
+                }
+                else
+                {
+                    target = player;
+                }
+
+                targets.Add(target);
+                break;
+
+            case SkillTargetType.ALL_TARGETS:
+                if (skill.skillType == SkillType.HEAL)
+                {
+                    targets.AddRange(BattleManager.instance.enemyUnits);
+                }
+                else
+                {
+                    targets.Add(player);
+                }
+                break;
+
+            case SkillTargetType.SELF:
+                targets.Add(this);
+                break;
+        }
+
         return new EnemyTurnLogic(
-            skill,  // all enemies do basic attack on player for now
+            skill,
             this,
-            player,
+            targets,
             skill.pattern
         );
- 
-        // TODO: add new enemy action types
     }
 
 
