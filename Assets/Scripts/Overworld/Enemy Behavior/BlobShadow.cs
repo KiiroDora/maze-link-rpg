@@ -3,9 +3,23 @@ using UnityEngine;
 public class BlobShadow : MonoBehaviour
 {
     public Transform target;  // object this shadow is connected to
-    public float rayDistance = 5f;
     public float groundHeight = 0f;
     public LayerMask groundMask;
+
+
+    void Start() 
+    {
+        Ray ray = new Ray(target.transform.position, Vector3.down);
+
+        // send out the ray and reposition height if it hits the ground
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            if (hit.transform.position.y != 0)
+            {
+                groundHeight = hit.transform.position.y + hit.transform.localScale.y / 2;
+            }
+        }
+    }
 
     void LateUpdate()
     {
