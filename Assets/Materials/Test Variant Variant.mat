@@ -10,7 +10,7 @@ Material:
   m_Name: Test Variant Variant
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 2100000, guid: 824b385f715403443954c4698d92d5dc, type: 2}
-  m_ModifiedSerializedProperties: 16
+  m_ModifiedSerializedProperties: 18
   m_ValidKeywords:
   - _ALPHAPREMULTIPLY_ON
   - _SURFACE_TYPE_TRANSPARENT
@@ -39,8 +39,9 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.023771644, g: 1, b: 0, a: 0.46666667}
-    - _Color: {r: 0.023771644, g: 1, b: 0, a: 0.46666667}
+    - _BaseColor: {r: 0.25698185, g: 1, b: 0, a: 0.49411765}
+    - _Color: {r: 0.25698182, g: 1, b: 0, a: 0.49411765}
+    - _EmissionColor: {r: 0, g: 0.30377355, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &6402558797449716553

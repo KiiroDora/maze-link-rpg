@@ -10,13 +10,13 @@ Material:
   m_Name: Test Variant
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 2100000, guid: d235fc45111e6974cbb15aeed73ec0c5, type: 2}
-  m_ModifiedSerializedProperties: 0
+  m_ModifiedSerializedProperties: 24
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 2000
   stringTagMap:
     RenderType: Opaque
   disabledShaderPasses:
@@ -27,11 +27,17 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Metallic: 0.653
-    - _Smoothness: 0.507
+    - _Cull: 2
+    - _DstBlend: 0
+    - _DstBlendAlpha: 0
+    - _Metallic: 1
+    - _Smoothness: 1
+    - _Surface: 0
+    - _WorkflowMode: 1
+    - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.43708792, g: 0.645283, b: 0.6284431, a: 1}
-    - _Color: {r: 0.4370879, g: 0.6452829, b: 0.6284431, a: 1}
+    - _BaseColor: {r: 0, g: 1, b: 0.008134127, a: 1}
+    - _Color: {r: 0, g: 1, b: 0.008134127, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &7895754627307130609
