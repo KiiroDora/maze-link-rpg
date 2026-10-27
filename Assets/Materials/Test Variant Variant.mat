@@ -13,9 +13,10 @@ Material:
   m_ModifiedSerializedProperties: 18
   m_ValidKeywords:
   - _ALPHAPREMULTIPLY_ON
+  - _EMISSION
   - _SURFACE_TYPE_TRANSPARENT
   m_InvalidKeywords: []
-  m_LightmapFlags: 4
+  m_LightmapFlags: 2
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: 3000
@@ -39,9 +40,9 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.25698185, g: 1, b: 0, a: 0.49411765}
-    - _Color: {r: 0.25698182, g: 1, b: 0, a: 0.49411765}
-    - _EmissionColor: {r: 0, g: 0.30377355, b: 0, a: 1}
+    - _BaseColor: {r: 0.07894826, g: 1, b: 0, a: 0.49411765}
+    - _Color: {r: 0.07894824, g: 1, b: 0, a: 0.49411765}
+    - _EmissionColor: {r: 0, g: 1, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &6402558797449716553
