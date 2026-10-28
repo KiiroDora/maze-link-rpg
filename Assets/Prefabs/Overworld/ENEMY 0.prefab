@@ -86,12 +86,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 2a4bade134d888a4b9d8dc6ca65fafca, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c1947106bce220a4088b2a437d8a1939, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.91, y: 0.752}
+  m_Size: {x: 4.8, y: 3.75}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -142,8 +142,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.07, y: 4, z: 3}
-  m_Center: {x: 0, y: -0.4, z: 0}
+  m_Size: {x: 2.66, y: 2.22, z: 3}
+  m_Center: {x: 0, y: 0.16, z: 0}
 --- !u!65 &306964421603760906
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -163,8 +163,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 3, z: 2}
-  m_Center: {x: 0, y: -0.9, z: 0}
+  m_Size: {x: 2, y: 1.47, z: 2}
+  m_Center: {x: 0, y: -0.2, z: 0}
 --- !u!114 &4590084524401012753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -199,3 +199,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OverworldNPCBehavior
   shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
+  npcContainer: {fileID: 0}
+  enemyContainer: {fileID: 0}
+  shadowSizeMultiplier: 0.8

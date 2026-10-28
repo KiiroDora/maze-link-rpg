@@ -6,6 +6,8 @@ public class OverworldNPCBehavior : MonoBehaviour
     public GameObject shadowPrefab;
     public Transform npcContainer;
     public Transform enemyContainer;
+    
+    public float shadowSizeMultiplier = 1f;  // physically bigger NPCs cast bigger shadows and vice versa. adjust accordingly
 
 
     void Start()
@@ -19,17 +21,22 @@ public class OverworldNPCBehavior : MonoBehaviour
         Transform containerUnit;
         if (transform.CompareTag("Enemy"))  
         {
-            containerUnit = Instantiate(enemyContainer.gameObject, enemyContainer).transform;
+            containerUnit = new GameObject().transform;
+            containerUnit.SetParent(enemyContainer);
+            containerUnit.name = transform.name;
         }
         else
         {
-            containerUnit = Instantiate(npcContainer.gameObject, npcContainer).transform;
+            containerUnit = new GameObject().transform;
+            containerUnit.SetParent(npcContainer);
+            containerUnit.name = transform.name;
         }
         
         // create the shadow for overworld object and set both shadow and object to be the container's child 
         transform.SetParent(containerUnit.transform);
         GameObject shadow = Instantiate(shadowPrefab, transform.position, transform.rotation, containerUnit);
         shadow.GetComponent<BlobShadow>().target = transform;
+        shadow.GetComponent<BlobShadow>().sizeMultiplier = shadowSizeMultiplier;
     }
 
     void LateUpdate()

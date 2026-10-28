@@ -199,3 +199,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OverworldNPCBehavior
   shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
+  npcContainer: {fileID: 0}
+  enemyContainer: {fileID: 0}
+  shadowSizeMultiplier: 1.8

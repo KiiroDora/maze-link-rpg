@@ -4,8 +4,8 @@ public class BlobShadow : MonoBehaviour
 {
     public Transform target;  // object this shadow is connected to
     public float groundHeight = 0f;
+    public float sizeMultiplier = 1f;
     public LayerMask groundMask;
-
 
     void Start() 
     {
@@ -26,8 +26,7 @@ public class BlobShadow : MonoBehaviour
         if (target.position.y > transform.position.y + 0.05f)
         {
             float heightDiff = Mathf.Max(target.position.y - transform.position.y, 0.05f);
-            Debug.Log(target.name + " diff: " + heightDiff);
-            transform.localScale = Vector3.one / heightDiff;
+            transform.localScale = sizeMultiplier * Vector3.one / heightDiff;
         }
 
         Vector3 pos = target.position;
