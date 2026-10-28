@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3327308653321521294}
   - component: {fileID: 306964421603760906}
   - component: {fileID: 4590084524401012753}
+  - component: {fileID: 2780506185428999110}
   m_Layer: 0
   m_Name: ENEMY 2
   m_TagString: Enemy
@@ -185,3 +186,16 @@ MonoBehaviour:
   detectionRange: 10
   leashRange: 15
   maxHeightDifference: 1
+--- !u!114 &2780506185428999110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894186491657901502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca740675453ca3144b03583acde47cd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OverworldNPCBehavior
+  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}

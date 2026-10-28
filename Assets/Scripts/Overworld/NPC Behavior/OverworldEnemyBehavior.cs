@@ -16,7 +16,6 @@ public class OverworldEnemyBehavior : MonoBehaviour
 
     private Vector3 homePosition;
     private Transform player;
-    private Camera mainCamera;
 
     public float acceleration = 20f;
     public float maxSpeed = 4f;
@@ -28,7 +27,6 @@ public class OverworldEnemyBehavior : MonoBehaviour
 
     void Start()
     {
-        mainCamera = Camera.main;
         rb = GetComponent<Rigidbody>();
         homePosition = transform.position;
 
@@ -59,12 +57,6 @@ public class OverworldEnemyBehavior : MonoBehaviour
         }
 
         MoveTowards(target);
-    }
-
-    void LateUpdate()
-    {
-        transform.rotation = mainCamera.transform.rotation;
-        transform.rotation = new Quaternion(0, transform.rotation.y, 0, transform.rotation.w);
     }
 
     void MoveTowards(Vector3 target)
