@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d652310075ba55a46b0baf116883f21f, type: 3}
   m_Name: Player Unit
   m_EditorClassIdentifier: Assembly-CSharp::PlayerUnit
-  unitName: Mekora
+  unitName: Armature
   level: 1
   maxhp: 10
   hp: 10

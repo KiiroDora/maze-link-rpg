@@ -80,6 +80,8 @@ public class BattleManager : MonoBehaviour, ISaveable
             case BattleState.LOSE:
                 StartCoroutine(LoseBattle());
                 break;
+            default:
+                break;
         }
     }
 
