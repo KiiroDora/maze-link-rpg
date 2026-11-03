@@ -7529,7 +7529,7 @@ MonoBehaviour:
   groundCheckDistance: 0.2
   lookSmoothTime: 0.05
   mouseSensitivity: 0.5
-  maxLookAngle: 40
+  maxLookAngle: 60
   cameraPivot: {fileID: 1454657453}
 --- !u!54 &609197029
 Rigidbody:
