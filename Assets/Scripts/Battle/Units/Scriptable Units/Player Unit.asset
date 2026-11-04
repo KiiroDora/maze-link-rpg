@@ -33,4 +33,7 @@ MonoBehaviour:
   equippedSkills:
   - {fileID: 11400000, guid: 2769dcee778f4d544b7c2b2dc41c7ea0, type: 2}
   - {fileID: 11400000, guid: 01ae5e8eec107ae469ac0436a2a47bfc, type: 2}
+  - {fileID: 11400000, guid: 9248dc0d4997bcc48be5f5be468c1345, type: 2}
+  - {fileID: 11400000, guid: 268de2bed25555948bf7232fe16cb761, type: 2}
+  - {fileID: 11400000, guid: 132cebdac99321e45ad059bb99b11c8b, type: 2}
   maxEquippableSkills: 5

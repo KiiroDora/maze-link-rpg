@@ -8,6 +8,7 @@ public class PromptManager : MonoBehaviour
     public TapPrompt tapPrefab;  
     public SlidePrompt slidePrefab;
     public SpinPrompt spinPrefab;
+    public GameObject promptElements;
 
     public RectTransform promptContainer;  // empty container object for prompt circles
 
@@ -34,6 +35,8 @@ public class PromptManager : MonoBehaviour
     // executes a prompt pattern (complete)
     public IEnumerator PlayPatternWaitComplete(ActionPromptData pattern, System.Action<SkillPrompt.PromptHitType> onNodeResolved, System.Action onComplete)
     {
+        promptElements.SetActive(true);
+
         if (pattern.nodes.Count == 0)  // safeguard for empty patterns
         {
             onComplete?.Invoke();
@@ -64,6 +67,8 @@ public class PromptManager : MonoBehaviour
             yield return new WaitForSeconds(remainingTime);
         }
 
+        promptElements.SetActive(false);
+
         onComplete?.Invoke();
     }
 
@@ -74,6 +79,8 @@ public class PromptManager : MonoBehaviour
         isCancelled = false;
         totalPromptCount = 0;
         resolvedPromptCount = 0;
+
+        promptElements.SetActive(true);
 
         if (pattern.nodes.Count == 0)  // safeguard for empty patterns
         {
@@ -117,6 +124,8 @@ public class PromptManager : MonoBehaviour
         {
             onComplete?.Invoke();
         }
+
+        promptElements.SetActive(false);
     }
 
     void SpawnPrompt(PromptNode node, System.Action<SkillPrompt.PromptHitType> onNodeResolved)

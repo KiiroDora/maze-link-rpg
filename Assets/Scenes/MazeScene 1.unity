@@ -793,8 +793,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &100444264
 GameObject:
@@ -1931,8 +1929,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &337726821
 GameObject:
@@ -7149,6 +7145,7 @@ Transform:
   - {fileID: 609197027}
   - {fileID: 1917003088}
   - {fileID: 1144250930}
+  - {fileID: 1197676269}
   - {fileID: 2303179632043816187}
   - {fileID: 1466453963}
   - {fileID: 1213383152}
@@ -7867,11 +7864,44 @@ MonoBehaviour:
   returnSceneName: 
   returnPosition: {x: 0, y: 0, z: 0}
   hasReturnPosition: 0
+  playerMovement: {fileID: 0}
+  playerInteraction: {fileID: 0}
   pauseMenu: {fileID: 0}
   isLocked: 0
   isMenuMode: 0
   playerScriptableObject: {fileID: 11400000, guid: 3ef10a8769cb03746aa822bd3c6e8b9e, type: 2}
   encounterInvincibilityTime: 2
+--- !u!1 &1197676268
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1197676269}
+  m_Layer: 0
+  m_Name: NPCs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1197676269
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1197676268}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1069227974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1209765063
 GameObject:
   m_ObjectHideFlags: 0
@@ -8890,8 +8920,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &1298681939
 GameObject:

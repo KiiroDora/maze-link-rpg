@@ -793,8 +793,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &100444264
 GameObject:
@@ -5795,6 +5793,37 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &809927228
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 809927229}
+  m_Layer: 0
+  m_Name: NPCs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &809927229
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809927228}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1069227974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &815186880
 GameObject:
   m_ObjectHideFlags: 0
@@ -5991,8 +6020,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 89060c01bec769c4b958d2a75c6c17f6, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &959466098
 GameObject:
@@ -7263,6 +7290,7 @@ Transform:
   - {fileID: 609197027}
   - {fileID: 1917003088}
   - {fileID: 1144250930}
+  - {fileID: 809927229}
   - {fileID: 2303179632043816187}
   - {fileID: 1466453963}
   - {fileID: 1213383152}
@@ -9132,8 +9160,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: db1711c92eac4684b8f9670ebc585d80, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &1289279472
 GameObject:
@@ -9319,8 +9345,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 8aa7a01a7f192784cb9f5c02d51539d9, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &1298681939
 GameObject:
@@ -11581,8 +11605,6 @@ MonoBehaviour:
   spawnerID: 
   canSpawn: 1
   enemyPrefab: {fileID: 1894186491657901502, guid: 6c9560486d21c924eb8a57cee3e4e72c, type: 3}
-  shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
-  enemyContainer: {fileID: 0}
   instance: {fileID: 0}
 --- !u!1 &1688372228
 GameObject:
