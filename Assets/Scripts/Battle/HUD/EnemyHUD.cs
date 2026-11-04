@@ -32,7 +32,7 @@ public class EnemyHUD : MonoBehaviour
 
     void UpdateHP()
     {
-        hpText.text = enemy.hp + " / " + enemy.maxhp;
+        hpText.text = enemy.hp.ToString();
     }
 
     void OnDestroy()  // calls when the hud is destroyed, removes subscribed events to prevent memory leak

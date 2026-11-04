@@ -128,6 +128,7 @@ public class BattleManager : MonoBehaviour, ISaveable
 
     public IEnumerator StartPlayerTurn()
     {
+        yield return new WaitForSeconds(0.5f);
         playerPhaseState = PlayerPhaseState.COMMAND;
         HUD_Manager.instance.playerHUD.actionButtons.SetActive(true);
         yield return null;
@@ -135,6 +136,7 @@ public class BattleManager : MonoBehaviour, ISaveable
 
     public IEnumerator StartEnemyTurn()
     {
+        yield return new WaitForSeconds(0.5f);
         playerActionType = PlayerActionType.NONE;
 
         HUD_Manager.instance.playerHUD.actionButtons.SetActive(false);

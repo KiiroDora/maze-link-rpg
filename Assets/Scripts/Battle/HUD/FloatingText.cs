@@ -6,7 +6,7 @@ public class FloatingText : MonoBehaviour
 {
     public TMP_Text text;
     public float moveSpeed = 50f;
-    public float lifetime = 1f;
+    public float lifetime = 1.5f;
 
     public Color healColor;
     public Color damageColor;
@@ -33,16 +33,19 @@ public class FloatingText : MonoBehaviour
         if ((int.TryParse(value, out int result) && result <= 0) || isMiss)
         {
             text.color = missColor;
+            text.fontSize = 90;
             return;
         }
 
         if (isHeal)
         {
             text.color = healColor;
+            text.fontSize = 120;
         }
         else
         {
             text.color = damageColor;
+            text.fontSize = 120;
         }
     }
 
