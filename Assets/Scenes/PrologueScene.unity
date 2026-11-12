@@ -10454,7 +10454,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &919360463
 RectTransform:
   m_ObjectHideFlags: 0
@@ -15469,6 +15469,7 @@ MonoBehaviour:
   tapPrefab: {fileID: 369159623530008536, guid: 7b396c96a90228d4ca83c42ade8d5132, type: 3}
   slidePrefab: {fileID: 2824964074065212132, guid: b5f1ef5c151291e448c1bdb19b5aa32a, type: 3}
   spinPrefab: {fileID: 1826004965783804507, guid: 464751c99698c1f4881a3fd713fef473, type: 3}
+  promptElements: {fileID: 0}
   promptContainer: {fileID: 1077106429}
 --- !u!114 &1298681942
 MonoBehaviour:
