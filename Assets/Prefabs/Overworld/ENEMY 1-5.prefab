@@ -14,9 +14,9 @@ GameObject:
   - component: {fileID: 3327308653321521294}
   - component: {fileID: 306964421603760906}
   - component: {fileID: 4590084524401012753}
-  - component: {fileID: -7874327943841934484}
+  - component: {fileID: -3471557565446912184}
   m_Layer: 0
-  m_Name: ENEMY 1
+  m_Name: ENEMY 1-5
   m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -86,12 +86,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 11136d5ebe550124d952b993846a4da0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8de48d2045afdc7a9acca5e97ff5248c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.91, y: 0.752}
+  m_Size: {x: 4.8, y: 3.75}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -142,8 +142,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1.2, z: 1}
-  m_Center: {x: 0, y: 0.04, z: 0}
+  m_Size: {x: 3.68, y: 4.48, z: 3}
+  m_Center: {x: -0.22, y: -0.38, z: 0}
 --- !u!65 &306964421603760906
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -163,8 +163,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.8, y: 0.78, z: 0.5}
-  m_Center: {x: 0, y: -0.17, z: 0}
+  m_Size: {x: 2.42, y: 3.68, z: 2}
+  m_Center: {x: 0, y: -0.78, z: 0}
 --- !u!114 &4590084524401012753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -178,15 +178,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OverworldEnemyBehavior
   spawnerID: 
-  encounterData: {fileID: 11400000, guid: 439f7a506cbecbd419c9cbdc5c213bc6, type: 2}
-  speed: 5
+  encounterData: {fileID: 11400000, guid: 08f91a9de55d7384ebdb692ed5545bea, type: 2}
+  speed: 10
   pushCooldown: 0.2
   acceleration: 8
   maxSpeed: 4
   detectionRange: 10
-  leashRange: 15
+  leashRange: 50
   maxHeightDifference: 1
---- !u!114 &-7874327943841934484
+--- !u!114 &-3471557565446912184
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -199,3 +199,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OverworldNPCBehavior
   shadowPrefab: {fileID: 615644215014304263, guid: 8cbad89f04895ee4ca954fab34a99f23, type: 3}
+  npcContainer: {fileID: 0}
+  enemyContainer: {fileID: 0}
+  shadowSizeMultiplier: 0.8
